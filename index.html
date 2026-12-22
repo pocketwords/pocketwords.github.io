@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PocketWords</title>
+<meta name="description" content="Salva le parole nuove che incontri in film, libri e conversazioni e ricordale con esercizi e giochi. Gratis, senza account.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://*.wiktionary.org https://api.tatoeba.org https://api.mymemory.translated.net https://api.datamuse.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PocketWords"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#2a50ee">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--ink:light-dark(#111114,#f5f5f7);--soft:light-dark(#62626a,#a5a5ad);--line:light-dark(#dcdce1,#38383a);--fill:light-dark(#e9e9ee,#2c2c2e);--field:#ffcf24;--on:#17181c;--blue:light-dark(#2a50ee,#4268ff);--link:light-dark(#2a50ee,#91a8ff);--ok:light-dark(#167a3a,#5fdc87);--no:light-dark(#c4261d,#ff8f86);
+--word:ui-rounded,"SF Pro Rounded",Nunito,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root[data-mine=light]{color-scheme:light!important}:root[data-mine=dark]{color-scheme:dark!important}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+html{scroll-padding-bottom:120px}body{padding-top:env(safe-area-inset-top,0px)}.in{max-width:680px;margin:auto;padding:0 16px}h1,h2,h3,p{margin:0}
+h1{font:900 36px/1.1 var(--word)}h2{font:800 24px/1.15 var(--word)}h3{font:800 20px/1.2 var(--word)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:9px 18px;border:0;border-radius:14px;background:var(--fill);color:var(--link);font-weight:600;cursor:pointer;transition:transform .12s,opacity .12s}
+button:active:not(:disabled){transform:scale(.97);opacity:.85}button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--blue);color:#fff;min-height:52px;border-radius:16px;padding:12px 26px}button.plain{background:none;padding:8px 10px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:12px;background:var(--fill);font-size:17px}
+textarea{resize:vertical;display:block}label{display:block}
+::placeholder{color:var(--soft);opacity:1}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.soft{color:var(--soft)}.small{font-size:14px}.w{font-family:var(--word)}.wide{width:100%}
+/* liste raggruppate */
+.sec{margin:30px 0 10px;padding:0 4px}.grp{background:var(--card);border-radius:22px;overflow:hidden;margin-bottom:14px}
+.grp>*{border-top:1px solid var(--line);margin-inline-start:16px;padding:8px 16px 8px 0}.grp>:first-child{border-top:0}
+.rf{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:54px}.rf>select,.rf>input{width:auto;flex:0 1 58%;background:none;text-align:end;text-align-last:end;color:var(--link);padding:8px 0;border-radius:6px}
+.rf>select{flex:0 1 auto;max-width:62%}.fb2+.ttl{margin-top:20px!important}
+.stk{font-size:14px;color:var(--soft)}.stk>textarea,.stk>input{color:var(--ink);background:none;padding:4px 0;border-radius:4px;min-height:32px}
+.ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff}.ic svg,nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* titolo e barra */
+header{padding:26px 0 14px}header p{color:var(--soft);font-size:14px;font-weight:600}
+nav{position:fixed;z-index:8;left:0;right:0;bottom:0;display:flex;justify-content:center;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-top:1px solid var(--line);padding:6px max(8px,calc(50% - 300px)) calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;color:var(--soft);display:grid;justify-items:center;gap:2px;font-size:13px;padding:5px 2px;min-height:52px}nav svg{width:26px;height:26px}nav button[aria-current=page]{color:var(--link)}
+body:has(#card:not([hidden])) :is(nav,header){display:none}body:has(#card:not([hidden])){padding-bottom:0}
+#note{background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:light-dark(#1c1c1e,#3a3a3c);color:#fff;border-radius:20px;padding:6px 8px 6px 18px;display:flex;gap:8px;align-items:center;width:max-content;max-width:calc(100% - 32px);z-index:9}#toast button{background:none;color:var(--field)}
+.prow{display:flex;align-items:center;gap:14px;width:calc(100% - 16px);background:none;border-radius:0;color:var(--ink);text-align:start;font-weight:600}.prow small{margin-inline-start:auto;color:var(--link);font-size:14px}.ava{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--field);color:var(--on);font:800 18px var(--word)}#pform>input{flex:1;text-align:start;text-align-last:start}
+header .in{position:relative}#gear,#gdone{position:absolute;right:16px;bottom:0}#gear{width:44px;padding:0;border-radius:50%;background:var(--card);display:grid;place-items:center}#gear svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#gdone{font-weight:700;font-size:18px;right:6px}
+main,header{zoom:var(--z,1)}
+.sw small{display:block;color:var(--soft);font-size:14px;line-height:1.3}.sw{padding-block:12px!important}.sw input{appearance:none;-webkit-appearance:none;flex:none;width:54px;height:32px;min-height:0;padding:0;border-radius:16px;background:var(--line);position:relative;transition:background .2s;cursor:pointer}.sw input::after{content:"";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0005;transition:transform .2s}.sw input:checked{background:#1f9d4c}.sw input:checked::after{transform:translateX(22px)}
+/* oggi */
+.due{background:linear-gradient(160deg,#4a74ff,#2442d6);color:#fff;border-radius:28px;padding:22px;display:grid;gap:18px}
+.hero{display:flex;gap:20px;align-items:center}.ring{position:relative;flex:none;width:132px}.ring svg{display:block;transform:rotate(-90deg)}.ring circle{fill:none;stroke-width:13;stroke:#ffffff33}.ring #gbar{stroke:var(--field);stroke-linecap:round;transition:stroke-dasharray .6s}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:14px;line-height:1.1}.ring b{font:900 40px/1 var(--word)}
+.due strong{font:800 24px/1.15 var(--word);display:block;margin-bottom:6px}.due .rf{border-top:1px solid #ffffff40;padding-top:8px}.due .rf select{color:#fff}.due .rf option{color:var(--ink);background:var(--card)}
+.due button{background:var(--field);color:var(--on);min-height:54px;border-radius:17px;font:800 19px var(--word)}#duen{font:800 19px var(--word)}
+.grp #term{font:800 32px/1.2 var(--word);background:none;padding:10px 0;border-radius:4px}
+.kinds{border:0;margin:0;padding:12px 0 12px 16px;border-top:1px solid var(--line);margin-inline-start:0!important}.kinds>div{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 2px 2px;scrollbar-width:none}
+.kinds legend{float:left;width:100%;font-size:14px;color:var(--soft);padding:0 0 8px}.kinds div{clear:both}.kinds label{position:relative;flex:none}.kinds input{position:absolute;inset:0;opacity:0;min-height:0}
+.kinds span{display:flex;align-items:center;min-height:44px;padding:0 15px;border-radius:22px;background:var(--fill);font-weight:600;font-size:15px}.kinds input:checked+span{background:var(--blue);color:#fff}.kinds input:focus-visible+span{outline:3px solid var(--link);outline-offset:1px}
+#msg:empty{display:none}#msg{display:block;margin-top:10px;font-weight:600;text-align:center}
+.entry{display:grid!important;grid-template-columns:38px minmax(0,1fr);gap:2px 14px;padding-top:14px;padding-bottom:8px}.entry .ic{grid-row:1/3}.entry .w{overflow-wrap:anywhere}.entry .w b{font-size:21px;font-weight:800;display:block}.entry .w i{color:var(--soft)}.entry .soft,.entry .acts{grid-column:2}.entry .acts{display:flex;flex-wrap:wrap;margin-left:-10px}.entry .acts button{font-size:15px;font-weight:500}.entry [data-del]{color:var(--no)}
+.empty{padding:22px 16px 22px 0}
+details summary{cursor:pointer;font-weight:600;padding:12px 4px;color:var(--link)}
+.alt{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.alt button{min-height:40px;padding:6px 14px;border-radius:20px;font-size:15px}#alts a{color:var(--link)}
+.lft{border-radius:0!important;text-align:start;width:calc(100% - 16px)}#async:empty{display:none}
+/* testo */
+#read{font:600 20px/1.75 var(--word);max-height:420px;overflow-y:auto;background:var(--card);border-radius:22px;padding:16px 18px;margin:14px 0;white-space:pre-wrap}
+#read [data-w]{cursor:pointer;border-radius:7px;padding:2px 2px}#read [aria-pressed=true]{background:var(--field);color:var(--on)}
+.sel{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.rev{display:grid;gap:8px;background:var(--card);border-radius:22px;padding:16px;margin-bottom:12px}.rev label{font-size:14px;color:var(--soft)}.rev input{color:var(--ink);margin-top:4px}.rev button{justify-self:start;color:var(--no);margin-left:-10px}
+/* scelta esercizi */
+.modes{display:grid;gap:12px;margin-bottom:14px}.modes button{display:flex;gap:16px;align-items:center;text-align:start;background:var(--card);color:var(--ink);border-radius:24px;padding:18px;font-weight:400;font-size:15px;border:3px solid transparent}.modes b{display:block;font:800 20px/1.25 var(--word)}.modes .ic{width:54px;height:54px;border-radius:16px}.modes .ic svg{width:30px;height:30px}.modes button[aria-pressed=true]{border-color:var(--blue)}
+.games{display:flex;gap:12px;overflow-x:auto;margin:0 -16px;padding:2px 16px 8px;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none}.games button{flex:0 0 158px;min-height:176px;scroll-snap-align:start;border-radius:26px;padding:18px 16px;color:#fff;text-align:start;display:flex;flex-direction:column;font-weight:500;font-size:14px;line-height:1.3}.games svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto}.games b{font:900 20px/1.1 var(--word);margin:12px 0 5px}.games small{font-size:13px;font-weight:700;margin-top:6px}
+.vf{flex:1;display:grid;place-content:center;text-align:center;gap:14px;background:var(--card);border-radius:30px;padding:26px 18px;margin:22px 0;min-height:260px;overflow-wrap:anywhere}.vf .q{margin:0}.vf .m{font-size:23px}.vf.ok{background:light-dark(#d5f3de,#143d22)}.vf.ko{background:light-dark(#ffe0dd,#4a1815)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}.duo button{min-height:76px;border-radius:22px;font:800 21px var(--word);color:#fff;background:#167a3a}.duo button:first-child{background:#c4261d}
+.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0;flex:1;max-height:620px;grid-auto-rows:1fr}.mem button{min-height:104px;border-radius:20px;padding:8px;font:700 16px/1.2 var(--word);overflow-wrap:anywhere;hyphens:auto;color:var(--ink);background:var(--card);opacity:1}.mem .dn{background:linear-gradient(160deg,#a35af0,#6d2bc4);color:#fff}.mem .dn svg{width:34px;height:34px;fill:none;stroke:#ffffffb0;stroke-width:2;stroke-linecap:round}.mem .r{background:light-dark(#d5f3de,#143d22);color:var(--ok)}.mem .x{background:light-dark(#ffe0dd,#4a1815)}
+.lets{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:26px 0}.lets span{min-width:36px;height:50px;padding:0 6px;border-radius:12px;background:var(--fill);display:grid;place-items:center;font:900 27px var(--word)}.lets .on{background:var(--blue);color:#fff}.lets .late{background:#c4261d;color:#fff}.lets .sp{background:none;min-width:14px;padding:0}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:9px}.keys button{min-height:56px;padding:0;font:800 22px var(--word);background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}.pick button{min-height:84px;border-radius:22px;background:var(--card);color:var(--ink);font:800 19px var(--word)}.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px}.seg button{flex:1;background:none;color:var(--ink);padding:8px 4px;font-size:15px}.seg [aria-pressed=true]{background:var(--card)}
+.story{font:600 21px/1.75 var(--word);background:var(--card);border-radius:24px;padding:20px;margin-bottom:18px}.story .slot{min-width:3.4em}.story .slot.now{box-shadow:inset 0 0 0 3px var(--blue)}.story .slot.on{background:none;color:var(--link);font-weight:900;min-width:0;padding:0}
+.talk{display:grid;gap:10px;margin:16px 0}.bub{max-width:86%;border-radius:22px;padding:12px 16px;background:var(--card);justify-self:start;overflow-wrap:anywhere}.bub.me{background:var(--blue);color:#fff;justify-self:end}.bub small{display:block;color:var(--soft);margin-top:6px;font-size:14px}.fixc{font-size:15px;justify-self:end;max-width:86%;color:var(--soft);text-align:end}.goals{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.goals span{background:var(--card);border-radius:16px;padding:7px 14px;font:800 16px var(--word)}.goals .r{background:#167a3a;color:#fff}
+.say{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(16px + env(safe-area-inset-bottom,0px));margin-top:auto}.say input{background:var(--card);min-height:52px;border-radius:18px}
+/* esercizi */
+#ex .in:has(#card:not([hidden])){padding-top:12px}
+#card{min-height:calc((100vh - 12px)/var(--z,1));min-height:calc((100dvh - 12px)/var(--z,1));display:flex;flex-direction:column}#card>.row{flex-wrap:nowrap}
+.bar{flex:1;height:16px;border-radius:8px;background:var(--fill);overflow:hidden}.bar i{display:block;height:100%;border-radius:8px;background:var(--field);transition:width .3s}#run{font:800 16px var(--word)}
+.ttl{font:900 28px/1.15 var(--word);margin:28px 0 20px}.q{font:900 clamp(38px,9vw,52px)/1.15 var(--word);overflow-wrap:anywhere;margin:0 0 24px}.q.s{font-size:clamp(23px,5vw,28px);font-weight:700;line-height:1.6}
+.slot{display:inline-block;min-width:4.2em;border-radius:12px;background:var(--fill);text-align:center;line-height:1.35;padding:1px .4em}.slot.on{background:var(--blue);color:#fff}
+.tile{font:700 19px/1.3 var(--word);background:var(--card);color:var(--ink);border-radius:18px;padding:13px 18px;min-height:56px;overflow-wrap:anywhere;box-shadow:0 3px 0 var(--line)}.tile:disabled{opacity:1}
+.tile[aria-pressed=true]{background:var(--blue);color:#fff;box-shadow:none}.tile.r{background:light-dark(#d5f3de,#143d22);color:var(--ok);box-shadow:none}.tile.x{background:light-dark(#ffe0dd,#4a1815);color:var(--no);box-shadow:none}.tile.gone{visibility:hidden}.tile.off{opacity:.4;box-shadow:none}
+.list{display:grid;gap:12px}.list .tile{text-align:start}.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.line{display:flex;flex-wrap:wrap;gap:8px;min-height:84px;padding:12px;border-radius:22px;background:var(--fill);margin-bottom:22px;align-content:flex-start}.chips .tile,.line .tile{padding:10px 15px;min-height:50px}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pairs div{display:grid;gap:12px;grid-auto-rows:1fr}
+#try{font:700 24px var(--word);min-height:64px;background:var(--card);border-radius:18px;padding:12px 18px}
+.fb2{background:var(--field);color:var(--on);border-radius:18px;padding:14px 18px;margin-top:16px}
+#foot{margin-top:auto;padding-top:24px;position:sticky;bottom:0}#foot .in2{background:var(--bg);padding:12px 0 calc(18px + env(safe-area-inset-bottom,0px))}#foot #ck{flex:1;max-width:360px}
+#foot .sheet{border-radius:26px;padding:20px;margin-bottom:calc(14px + env(safe-area-inset-bottom,0px));background:light-dark(#d5f3de,#143d22);animation:up .28s ease-out}#foot .sheet.bad{background:light-dark(#ffe0dd,#4a1815)}@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{font-size:24px;font-weight:900;margin-bottom:6px}.sheet .t{color:var(--ink)}.sheet .t .w{font-size:19px;overflow-wrap:anywhere}.sheet .main{background:light-dark(#167a3a,#2f9e55);min-width:170px}.sheet.bad .main{background:#c4261d}.sheet .plain{color:var(--ink)}
+.good{color:var(--ok)}.bad{color:var(--no)}
+/* progressi */
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}.nums div{background:var(--card);border-radius:22px;padding:18px;font-size:14px;color:var(--soft);line-height:1.25}.nums b{display:block;font:900 42px/1.1 var(--word);color:var(--ink)}.nums div:nth-child(2){background:var(--field);color:var(--on)}.nums div:nth-child(2) b{color:var(--on)}
+.box{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px}
+.hb{display:grid;grid-template-columns:104px minmax(0,1fr) 32px;gap:10px;align-items:center;padding:6px 0;font-size:16px}.hb i{display:block;height:14px;border-radius:7px;background:var(--blue);min-width:5px}.hb b{text-align:end}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px 2px;justify-items:center;margin-top:8px}.cal span{width:40px;max-width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}.cal .s{background:color-mix(in srgb,var(--field) 45%,var(--card))}.cal .g{background:var(--blue);color:#fff;font-weight:700}.cal .n{outline:2px solid var(--ink);outline-offset:1px}
+@media(max-width:380px){.ring{width:108px}.ring b{font-size:32px}.hero{gap:14px}.ttl{font-size:25px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>try{const t=JSON.parse(localStorage.getItem('pit.theme'));if(t==='dark'||t==='light')document.documentElement.dataset.mine=t}catch{}</script></head><body>
+<header><div class="in"><p id="hdate">PocketWords</p><h1 id="htitle">Oggi</h1><button id="gear" aria-label="Impostazioni"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button><button id="gdone" class="plain" hidden>Fine</button></div></header>
+<div class="in"><p id="note" class="small" role="status">Carico le tue parole…</p></div>
+<main>
+<section id="today"><div class="in">
+<div class="due"><div class="hero"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle id="gbar" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="0 100"/></svg><div><b id="gnum">–</b><span id="gof"></span></div></div><div><strong id="gn"></strong><p id="gs"></p></div></div>
+<p><b id="duen">–</b> <span id="duet">da ripassare oggi</span>. <span id="dues"></span></p><button id="go" disabled>Inizia gli esercizi</button>
+</div>
+<h2 class="sec" id="ftitle">Che parola hai incontrato?</h2>
+<form id="form" autocomplete="off">
+<div class="grp"><div><input id="term" aria-label="Parola" placeholder="Scrivi la parola" dir="auto" required maxlength="120" autocapitalize="off" spellcheck="false"></div>
+<label class="rf">Lingua<select id="lang"></select></label><label class="rf">Traduci in<select id="expl"></select></label></div>
+<div class="grp"><div><label class="stk">Significato<textarea id="mean" rows="2" dir="auto" required maxlength="400" placeholder="Compare da solo dopo la parola"></textarea></label><div class="row small" id="airow"><span id="aimsg" role="status"></span><button type="button" id="ai" class="plain" style="margin-left:-10px">Cerca di nuovo</button></div><div id="alts"></div></div>
+<label class="stk">Frase in cui l’hai trovata (facoltativa)<textarea id="sent" rows="2" dir="auto" maxlength="500"></textarea></label></div>
+<div class="grp"><fieldset class="kinds"><legend>Dove l’hai incontrata</legend><div id="kinds"></div></fieldset>
+<label class="rf" id="mvrow" hidden>Profilo<select id="mv"></select></label><label class="rf">Titolo o persona<input id="src" maxlength="120" placeholder="Facoltativo"></label><label class="stk">Note, sinonimi, pronuncia<input id="notes" dir="auto" maxlength="400"></label></div>
+<button class="main wide" id="save" disabled>Salva parola</button><button type="button" class="plain wide" id="cancel" hidden>Annulla modifica</button><span id="msg" role="status"></span></form>
+<div id="tx"><h2 class="sec">Aggiungi da un testo</h2>
+<div id="t1"><div class="grp"><label class="stk">Incolla un dialogo, dei sottotitoli o una pagina, poi tocca le parole che non conosci.<textarea id="txt" rows="4" dir="auto" placeholder="Testo"></textarea></label><label class="rf">Lingua del testo<select id="tl"></select></label><label class="rf">Traduci in<select id="texp"></select></label><label class="rf">Da dove viene<select id="tkind"></select></label><label class="rf">Titolo o persona<input id="tsrc" maxlength="120" placeholder="Facoltativo"></label></div>
+<div class="row"><button class="main" id="tgo">Scegli le parole</button><span id="tmsg" role="status"></span></div></div>
+<div id="t2" hidden><p id="thelp" class="soft" style="padding:0 4px"></p><div id="read" dir="auto"></div><div class="sel" id="sel"></div><div class="row"><button class="main" id="tdo" disabled>Cerca i significati</button><button class="plain" id="tback">Cambia testo</button><span id="tmsg2" role="status"></span></div></div>
+<div id="t3" hidden><p class="soft" style="padding:0 4px">Controlla e correggi prima di salvare.</p><div id="rev" style="margin:14px 0"></div><div class="row"><button class="main" id="tsave">Salva</button><button class="plain" id="tback2">Torna al testo</button><span id="tmsg3" role="status"></span></div></div>
+<p id="tdone" role="status" style="margin-top:12px"></p></div>
+<h2 class="sec">Ultime parole</h2><div id="recent" class="grp"></div>
+<details><summary>Aggiungi un elenco in una volta</summary><div class="grp"><label class="stk">Una parola per riga, nel formato: parola = significato. Verrà usata la lingua scelta sopra. In questo caso il significato lo scrivi tu.<textarea id="bulk" rows="5"></textarea></label></div><p class="row"><button id="bulkgo" disabled>Aggiungi elenco</button><span id="bulkmsg" role="status"></span></p></details>
+</div></section>
+<section id="ex" hidden><div class="in"><div id="setup"><h2 class="sec" style="margin-top:4px">Giochi</h2><div class="games" id="games"></div><h2 class="sec">Allenamento</h2><p class="soft" style="padding:0 4px 14px">Senza fine: continuano finché premi Termina.</p><div class="modes" id="modes"></div>
+<div class="grp"><label class="rf">Lingua<select id="xlang"></select></label><label class="rf">Parole<select id="xscope"><option value="all">Tutte</option><option value="due">Da ripassare oggi</option><option value="hard">Le più difficili</option></select></label></div>
+<button class="main wide" id="start">Inizia</button><p id="xmsg" class="soft small" role="status" style="text-align:center;margin-top:10px"></p></div><div id="card" hidden></div></div></section>
+<section id="voc" hidden><div class="in"><input id="find" type="search" aria-label="Cerca" placeholder="Cerca" style="margin-bottom:12px"><div class="grp"><label class="rf">Lingua<select id="vlang"></select></label><label class="rf">Ordina<select id="vsort"><option value="new">Più recenti</option><option value="az">Alfabetico</option><option value="due">Prossimo ripasso</option><option value="hard">Più difficili</option></select></label></div>
+<div class="row sec" style="justify-content:space-between"><h2 id="vtitle">Il tuo vocabolario</h2><button class="plain" id="csv">Copia come CSV</button></div><div id="list" class="grp"></div><button id="more" class="wide" hidden>Mostra altre</button></div></section>
+<section id="prog" hidden><div class="in"><div class="nums" id="nums"></div>
+<div class="box"><div class="row" style="justify-content:space-between"><h3 id="calt"></h3><span class="row" style="gap:0"><button class="plain" id="calp">Prima</button><button class="plain" id="caln">Dopo</button></span></div><div id="cal" class="cal"></div><p class="small soft" style="margin-top:12px">Giorni pieni: obiettivo raggiunto. Giorni chiari: hai fatto qualche esercizio.</p></div>
+<div class="box"><h3>Ripassi in arrivo</h3><div id="fore"></div></div><div class="box"><h3>Quanto sono solide</h3><div id="solid"></div></div><div class="box"><h3>Parole per lingua</h3><div id="bylang"></div></div><div class="box"><h3>Le più difficili</h3><div id="hardest"></div></div></div></section>
+<section id="set" hidden><div class="in"><div id="acc" hidden><h2 class="sec" style="margin-top:8px">Account</h2>
+<div id="aout"><p class="small soft" style="padding:0 4px 10px">Accedi per ritrovare parole e progressi su tutti i tuoi dispositivi. È facoltativo.</p><form id="aform"><div class="grp"><label class="stk">Email<input id="aem" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120"></label><label class="stk">Password<input id="apw" type="password" autocomplete="current-password" maxlength="128"></label></div>
+<div class="row"><button class="main" id="ago">Accedi</button><button type="button" id="anew" style="min-height:52px;background:var(--card)">Crea account</button><button type="button" class="plain" id="afor">Password dimenticata?</button></div></form><p id="amsg" role="status" style="margin:10px 4px"></p><p class="small soft" style="padding:0 4px">Email e parole vengono salvate su Google Firebase. La password la gestisce Firebase: chi cura il sito non può vederla.</p></div>
+<div id="aask" hidden><p style="padding:0 4px 12px">Su questo dispositivo ci sono parole di un altro account. Che cosa faccio?</p><div class="row"><button class="main" id="arep">Sostituiscile con le mie</button><button id="amer" style="min-height:52px;background:var(--card)">Uniscile alle mie</button></div></div>
+<div id="ain" hidden><div class="grp"><p id="awho" style="font-weight:600;overflow-wrap:anywhere"></p><p id="async" class="small soft" role="status"></p><button class="plain lft" id="anow">Sincronizza ora</button><button class="plain lft" id="aexit">Esci</button><button class="plain lft" id="awipe">Esci e cancella le parole da questo dispositivo</button><button class="plain lft" id="adel" style="color:var(--no)">Elimina account</button><input id="adelp" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password" hidden></div></div></div>
+<h2 class="sec" style="margin-top:8px">Profili</h2>
+<div class="grp" id="plist"></div><div class="grp"><label class="rf">Nome del profilo in uso<input id="pren" maxlength="30" dir="auto"></label><form id="pform" class="rf"><input id="pnew" maxlength="30" dir="auto" aria-label="Nome del nuovo profilo" placeholder="Nome del nuovo profilo" autocomplete="off"><button id="padd" class="plain">Aggiungi</button></form><button class="plain" id="pdel" style="border-radius:0;text-align:start;color:var(--no);width:calc(100% - 16px)" hidden></button></div>
+<p class="small bad" id="pmsg" role="status" style="padding:0 4px"></p><p class="small soft" style="padding:0 4px">Ogni profilo ha parole, obiettivo, progressi e impostazioni propri. La scelta vale per questo dispositivo.</p>
+<h2 class="sec">Generale</h2>
+<div class="grp"><label class="rf">Lingua dell’app<select id="s_ui"><option value="auto">Automatica</option><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="de" lang="de">Deutsch</option></select></label>
+<label class="rf">Tema<select id="s_theme"><option value="auto">Automatico</option><option value="light">Chiaro</option><option value="dark">Scuro</option></select></label>
+<label class="rf">Dimensione del testo<select id="s_size"><option value="1">Normale</option><option value="1.12">Grande</option><option value="1.25">Molto grande</option></select></label></div>
+<h2 class="sec">Esercizi</h2><div class="grp"><label class="rf">Obiettivo al giorno<select id="goal"></select></label><label class="rf">Ritmo dei ripassi<select id="s_pace"><option value="0.6">Fitto</option><option value="1">Normale</option><option value="1.5">Rilassato</option></select></label><p class="small soft">Fitto accorcia le pause tra i ripassi di circa il 40%, Rilassato le allunga di circa il 50%. Vale dal prossimo ripasso di ogni parola.</p><label class="rf sw"><span><span>Esercizi di ascolto</span><small>Disattivali quando non puoi usare l’audio.</small></span><input type="checkbox" role="switch" id="s_listen"></label><label class="rf sw"><span><span>Pronuncia automatica</span><small>Leggi la parola ad alta voce dopo ogni risposta.</small></span><input type="checkbox" role="switch" id="s_say"></label><label class="rf sw"><span><span>Correzione severa</span><small>Conta come errore anche una lettera, un accento o una forma sbagliata.</small></span><input type="checkbox" role="switch" id="s_strict"></label></div><p id="novoice" class="small soft" style="padding:0 4px" hidden>Il dispositivo non ha voci: ascolto e pronuncia non sono disponibili.</p>
+<h2 class="sec">Dati</h2><div class="grp"><button class="plain" id="csv2" style="border-radius:0;text-align:start">Scarica il backup (CSV)</button></div><p id="bnote" class="small soft" style="padding:0 4px">Le parole restano solo su questo dispositivo. Scarica ogni tanto un backup.</p>
+<h2 class="sec">Importa parole</h2><div class="grp"><p class="small soft">Accetta un backup di questa app, un CSV o un elenco esportato da Anki o Quizlet: parola nella prima colonna, significato nella seconda.</p>
+<label class="stk">Oppure incolla qui il contenuto<textarea id="itxt" rows="3" dir="auto"></textarea></label><label class="rf">Lingua, se manca nel file<select id="ilang"></select></label><label class="rf">Significati in<select id="itl"></select></label></div>
+<div class="row"><button class="main" id="ipick">Scegli un file</button><button id="icheck" style="min-height:52px;background:var(--card)">Controlla il file</button><input type="file" id="ifile" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden></div><p id="imsg" role="status" style="margin:12px 4px"></p>
+<div id="iprev" hidden><div class="grp" id="isample"></div><button class="main wide" id="igo"></button></div><h2 class="sec">Informazioni</h2><p class="small soft" style="padding:0 4px 20px">Significati da Wiktionary (CC BY-SA), traduzioni di MyMemory e sinonimi inglesi di Datamuse. Frasi da Tatoeba (CC BY 2.0 FR). Le parole che cerchi vengono inviate a questi servizi; il resto rimane sul dispositivo.</p></div></section>
+</main>
+<nav id="nav" aria-label="Sezioni"><button data-t="today" aria-current="page"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4M16 3v4M12 10.5v6M9 13.5h6"/></svg>Oggi</button><button data-t="ex"><svg viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l9-11h-6z"/></svg>Esercizi</button><button data-t="voc"><svg viewBox="0 0 24 24"><path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.500 2.500 0 0 0 5 20.500zM5 20.500A2.500 2.500 0 0 0 7.500 21H19v-3M9 7.500h6"/></svg>Vocabolario</button><button data-t="prog"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Progressi</button></nav>
+<div id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LANGS={en:'Inglese',es:'Spagnolo',fr:'Francese',de:'Tedesco',pt:'Portoghese',it:'Italiano',nl:'Olandese',sv:'Svedese',no:'Norvegese',da:'Danese',fi:'Finlandese',pl:'Polacco',cs:'Ceco',ro:'Romeno',hu:'Ungherese',el:'Greco',ru:'Russo',uk:'Ucraino',tr:'Turco',ar:'Arabo',he:'Ebraico',hi:'Hindi',zh:'Cinese',ja:'Giapponese',ko:'Coreano',ca:'Catalano',hr:'Croato',sr:'Serbo',sl:'Sloveno',sk:'Slovacco',bg:'Bulgaro',sq:'Albanese',fa:'Persiano',vi:'Vietnamita',th:'Thailandese',id:'Indonesiano',la:'Latino',xx:'Altra lingua'};
+const KINDS=['Conversazione','Film','Serie tv','Libro','Altro'];
+const MODES=[['mix','Percorso misto','Frasi, significati, coppie e ascolto alternati'],['ctx','Nel contesto','Inserisci la parola nella frase, ricostruisci frasi, scegli la situazione'],['mean','Parola e significato','Associa ogni parola a ciò che vuol dire']];
+const SETS={mix:['gapc','gapc','choice','match','build','build','rchoice','situ','gap','listen'],ctx:['gapc','gapc','build','build','situ','gap'],mean:['choice','match','rchoice','type']};
+let prof='main';try{prof=JSON.parse(localStorage.getItem('pit.profile'))||'main'}catch{}
+const lk=(k,p=prof)=>'pit.'+(p==='main'||k==='profile'||k==='profs'?'':p+'.')+k;
+const ls={get(k,d,p){try{return JSON.parse(localStorage.getItem(lk(k,p)))??d}catch{return d}},set(k,v,p){try{localStorage.setItem(lk(k,p),JSON.stringify(v))}catch{}}};
+const pad=n=>String(n).padStart(2,'0'),dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const plus=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return dstr(d)},today=()=>dstr(new Date());
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let words=[],days={},store=null,ready=false,sample=null,tab='today',edit=null,dupOk='',mode=ls.get('mode','mix'),S=null,web=false,shown=100,toastT;
+const IC={Conversazione:['#1f9d4c','<path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 4v-4A2.500 2.500 0 0 1 4 13.500z"/>'],Film:['#e0561b','<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 5v14M16 5v14M3 12h18"/>'],'Serie tv':['#8a3fd6','<rect x="3" y="7" width="18" height="12" rx="3"/><path d="m8 3 4 4 4-4"/>'],Libro:['#2a50ee','<path d="M12 7c-2-2-5-2.500-8-2v13c3-.5 6 0 8 2 2-2 5-2.500 8-2V5c-3-.5-6 0-8 2zM12 7v13"/>'],Altro:['#6b6b74','<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3.500"/>'],
+  mix:['#2a50ee','<path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18.500 4.500 21 7l-2.500 2.500M18.500 14.500 21 17l-2.500 2.500"/>'],ctx:['#e0561b','<path d="M4 7h16M4 12h4M16 12h4M4 17h10"/><rect x="9.500" y="10" width="5" height="4" rx="1"/>'],mean:['#8a3fd6','<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.700-5.700L12 7M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.700 5.700L12 17"/>']};
+const ico=k=>{const x=IC[k]||IC.Altro;return`<span class="ic" style="background:${x[0]}" aria-hidden="true"><svg viewBox="0 0 24 24">${x[1]}</svg></span>`};
+const lname=l=>LANGS[l]||l,byId=id=>words.find(w=>w.id===id),isDue=w=>w.due<=today(),lost=e=>toast(e?.code==='quota_exceeded'?T('Spazio esaurito: elimina qualche parola.'):T('Salvataggio non riuscito. Riprova.'));
+
+/* ---- impostazioni e lingua dell'app ---- */
+const DEF={ui:'auto',theme:'auto',size:'1',pace:'1',listen:true,say:false,strict:false},cfg={...DEF};
+const UIS=['it','en','es','fr','de'],TR=new Map(`Oggi|Today|Hoy|Aujourd’hui|Heute
+Esercizi|Practice|Ejercicios|Exercices|Üben
+Vocabolario|Words|Vocabulario|Vocabulaire|Wortschatz
+Progressi|Progress|Progreso|Progrès|Fortschritt
+Impostazioni|Settings|Ajustes|Réglages|Einstellungen
+Fine|Done|Listo|OK|Fertig
+Sezioni|Sections|Secciones|Sections|Bereiche
+Altra lingua|Other language|Otro idioma|Autre langue|Andere Sprache
+Conversazione|Conversation|Conversación|Conversation|Gespräch
+Film|Film|Película|Film|Film
+Serie tv|TV series|Serie|Série|Serie
+Libro|Book|Libro|Livre|Buch
+Altro|Other|Otro|Autre|Sonstiges
+Percorso misto|Mixed practice|Práctica mixta|Parcours mixte|Gemischte Übung
+Frasi, significati, coppie e ascolto alternati|Sentences, meanings, pairs and listening in turn|Frases, significados, parejas y escucha alternados|Phrases, sens, paires et écoute en alternance|Sätze, Bedeutungen, Paare und Hören im Wechsel
+Nel contesto|In context|En contexto|En contexte|Im Kontext
+Inserisci la parola nella frase, ricostruisci frasi, scegli la situazione|Put the word in the sentence, rebuild sentences, pick the situation|Coloca la palabra en la frase, reconstruye frases, elige la situación|Placez le mot dans la phrase, reconstruisez des phrases, choisissez la situation|Wort in den Satz einsetzen, Sätze bilden, Situation wählen
+Parola e significato|Word and meaning|Palabra y significado|Mot et sens|Wort und Bedeutung
+Associa ogni parola a ciò che vuol dire|Match each word to what it means|Asocia cada palabra con lo que significa|Associez chaque mot à son sens|Ordne jedem Wort seine Bedeutung zu
+Spazio esaurito: elimina qualche parola.|Storage is full: delete some words.|No queda espacio: elimina algunas palabras.|Espace plein : supprimez quelques mots.|Speicher voll: Lösche einige Wörter.
+Salvataggio non riuscito. Riprova.|Couldn’t save. Try again.|No se ha podido guardar. Inténtalo de nuevo.|Échec de l’enregistrement. Réessayez.|Speichern fehlgeschlagen. Versuche es erneut.
+In questa vista il salvataggio online non è disponibile: le parole restano solo in questo browser.|Online saving isn’t available here: your words stay in this browser only.|Aquí no se puede guardar en línea: las palabras solo se guardan en este navegador.|L’enregistrement en ligne n’est pas disponible ici : les mots restent dans ce navigateur.|Online-Speichern ist hier nicht verfügbar: Die Wörter bleiben nur in diesem Browser.
+Le tue parole non si caricano ancora. Controlla la connessione: continuo a provare.|Your words haven’t loaded yet. Check your connection: still trying.|Tus palabras aún no se han cargado. Revisa la conexión: sigo intentándolo.|Vos mots ne sont pas encore chargés. Vérifiez la connexion : nouvel essai en cours.|Deine Wörter sind noch nicht geladen. Prüfe die Verbindung: Es wird weiter versucht.
+Collegamento ai dati interrotto. Ricarica la pagina per continuare.|Connection to your data was lost. Reload the page to continue.|Se ha perdido la conexión con los datos. Recarga la página para continuar.|Connexion aux données interrompue. Rechargez la page pour continuer.|Verbindung zu den Daten unterbrochen. Lade die Seite neu.
+Carico le tue parole…|Loading your words…|Cargando tus palabras…|Chargement de vos mots…|Deine Wörter werden geladen…
+Ascolta|Listen|Escuchar|Écouter|Anhören
+fonte|source|fuente|source|Quelle
+Ripasso|Review|Repaso|Révision|Wiederholung
+oggi|today|hoy|aujourd’hui|heute
+Dizionari|Dictionaries|Diccionarios|Dictionnaires|Wörterbücher
+Modifica|Edit|Editar|Modifier|Bearbeiten
+Elimina|Delete|Eliminar|Supprimer|Löschen
+Tutte|All|Todas|Toutes|Alle
+parola da ripassare|word to review|palabra por repasar|mot à réviser|Wort zu wiederholen
+da ripassare oggi|to review today|por repasar hoy|à réviser aujourd’hui|heute zu wiederholen
+di {n}|of {n}|de {n}|sur {n}|von {n}
+Obiettivo raggiunto|Goal reached|Objetivo cumplido|Objectif atteint|Ziel erreicht
+Continua così|Keep going|Sigue así|Continuez ainsi|Weiter so
+Pronto per oggi?|Ready for today?|¿Listo para hoy?|Prêt pour aujourd’hui ?|Bereit für heute?
+1 giorno di fila|1 day in a row|1 día seguido|1 jour d’affilée|1 Tag in Folge
+{n} giorni di fila|{n} days in a row|{n} días seguidos|{n} jours d’affilée|{n} Tage in Folge
+Completa l’obiettivo per continuare la serie.|Reach today’s goal to keep the streak.|Cumple el objetivo para mantener la racha.|Atteignez l’objectif pour garder la série.|Erreiche das Ziel, um die Serie zu halten.
+Raggiungi l’obiettivo per iniziare una serie di giorni.|Reach the goal to start a streak.|Cumple el objetivo para empezar una racha.|Atteignez l’objectif pour démarrer une série.|Erreiche das Ziel, um eine Serie zu starten.
+Salva la prima parola: potrai ripassarla subito.|Save your first word: you can review it right away.|Guarda tu primera palabra: podrás repasarla enseguida.|Enregistrez votre premier mot : vous pourrez le réviser aussitôt.|Speichere dein erstes Wort: Du kannst es sofort üben.
+Le parole tornano poco prima che tu le dimentichi.|Words come back just before you forget them.|Las palabras vuelven justo antes de que las olvides.|Les mots reviennent juste avant que vous les oubliiez.|Wörter kommen zurück, kurz bevor du sie vergisst.
+Per oggi hai finito. Puoi sempre fare allenamento libero.|You’re done for today. You can always keep practising.|Has terminado por hoy. Siempre puedes seguir practicando.|C’est fini pour aujourd’hui. Vous pouvez toujours continuer.|Für heute bist du fertig. Du kannst jederzeit weiterüben.
+Qui compariranno le parole che salvi, con la frase e il posto in cui le hai trovate.|The words you save will appear here, with their sentence and where you found them.|Aquí aparecerán las palabras que guardes, con la frase y el lugar donde las encontraste.|Vos mots apparaîtront ici, avec la phrase et l’endroit où vous les avez trouvés.|Hier erscheinen deine gespeicherten Wörter mit Satz und Fundort.
+1 parola|1 word|1 palabra|1 mot|1 Wort
+{n} parole|{n} words|{n} palabras|{n} mots|{n} Wörter
+Nessuna parola corrisponde alla ricerca.|No words match your search.|Ninguna palabra coincide con la búsqueda.|Aucun mot ne correspond à la recherche.|Keine Wörter passen zur Suche.
+Il vocabolario è vuoto. Aggiungi una parola dalla sezione Oggi.|No words yet. Add one from Today.|Aún no hay palabras. Añade una desde Hoy.|Aucun mot pour l’instant. Ajoutez-en un depuis Aujourd’hui.|Noch keine Wörter. Füge unter „Heute“ eines hinzu.
+1 parola in gioco|1 word in play|1 palabra en juego|1 mot en jeu|1 Wort dabei
+{n} parole in gioco|{n} words in play|{n} palabras en juego|{n} mots en jeu|{n} Wörter dabei
+Niente da ripassare oggi: scegli Tutte per continuare ad allenarti.|Nothing to review today: choose All to keep practising.|Nada que repasar hoy: elige Todas para seguir practicando.|Rien à réviser aujourd’hui : choisissez Toutes pour continuer.|Heute nichts zu wiederholen: Wähle „Alle“, um weiterzuüben.
+Non hai ancora parole in questa selezione.|No words in this selection yet.|Aún no hay palabras en esta selección.|Aucun mot dans cette sélection.|Noch keine Wörter in dieser Auswahl.
+Nessuna parola sbagliata finora.|No mistakes so far.|Ningún error hasta ahora.|Aucune erreur pour l’instant.|Bisher keine Fehler.
+{n} esercizi|{n} exercises|{n} ejercicios|{n} exercices|{n} Übungen
+parole salvate|words saved|palabras guardadas|mots enregistrés|gespeicherte Wörter
+giorno di fila con obiettivo raggiunto|day in a row with the goal reached|día seguido con el objetivo cumplido|jour d’affilée avec objectif atteint|Tag in Folge mit erreichtem Ziel
+giorni di fila con obiettivo raggiunto|days in a row with the goal reached|días seguidos con el objetivo cumplido|jours d’affilée avec objectif atteint|Tage in Folge mit erreichtem Ziel
+risposte in 30 giorni|answers in 30 days|respuestas en 30 días|réponses en 30 jours|Antworten in 30 Tagen
+giuste in 30 giorni|correct in 30 days|correctas en 30 días|justes en 30 jours|richtig in 30 Tagen
+Domani|Tomorrow|Mañana|Demain|Morgen
+Nuove|New|Nuevas|Nouveaux|Neu
+In corso|Learning|En curso|En cours|In Arbeit
+Consolidate|Solid|Afianzadas|Acquis|Gefestigt
+Una parola è consolidata quando l’intervallo tra due ripassi arriva a 21 giorni. Un errore la riporta tra le nuove.|A word is solid once the gap between two reviews reaches 21 days. A mistake makes it new again.|Una palabra está afianzada cuando pasan 21 días entre dos repasos. Un error la devuelve a las nuevas.|Un mot est acquis quand l’intervalle entre deux révisions atteint 21 jours. Une erreur le remet parmi les nouveaux.|Ein Wort ist gefestigt, wenn zwischen zwei Wiederholungen 21 Tage liegen. Ein Fehler macht es wieder neu.
+Ancora nessuna parola.|No words yet.|Aún no hay palabras.|Aucun mot pour l’instant.|Noch keine Wörter.
+1 errore|1 mistake|1 error|1 erreur|1 Fehler
+{n} errori|{n} mistakes|{n} errores|{n} erreurs|{n} Fehler
+Nessun errore finora.|No mistakes so far.|Ningún error hasta ahora.|Aucune erreur pour l’instant.|Bisher keine Fehler.
+Solo definizione|Definition only|Solo definición|Définition seule|Nur Definition
+Salva parola|Save word|Guardar palabra|Enregistrer le mot|Wort speichern
+Che parola hai incontrato?|What word did you come across?|¿Qué palabra has encontrado?|Quel mot avez-vous rencontré ?|Welches Wort ist dir begegnet?
+Servono la parola e il significato.|Both the word and its meaning are needed.|Hacen falta la palabra y el significado.|Il faut le mot et son sens.|Wort und Bedeutung werden benötigt.
+L’hai già salvata. Premi di nuovo per aggiungerla con un altro significato.|You already saved it. Press again to add it with another meaning.|Ya la has guardado. Pulsa otra vez para añadirla con otro significado.|Déjà enregistré. Appuyez encore pour l’ajouter avec un autre sens.|Schon gespeichert. Tippe erneut, um es mit anderer Bedeutung hinzuzufügen.
+Modifica salvata.|Changes saved.|Cambios guardados.|Modification enregistrée.|Änderung gespeichert.
+«{w}» è nel vocabolario.|“{w}” is in your words.|«{w}» está en tu vocabulario.|« {w} » est dans votre vocabulaire.|„{w}“ ist in deinem Wortschatz.
+Nessuna riga nel formato parola = significato.|No lines in the format word = meaning.|Ninguna línea con el formato palabra = significado.|Aucune ligne au format mot = sens.|Keine Zeile im Format Wort = Bedeutung.
+Aggiunte: {n}. Già presenti: {k}.|Added: {n}. Already there: {k}.|Añadidas: {n}. Ya existentes: {k}.|Ajoutés : {n}. Déjà présents : {k}.|Hinzugefügt: {n}. Schon vorhanden: {k}.
+Ho lasciato il significato scritto da te. Svuota il campo e cerca di nuovo per sostituirlo.|Your own meaning was kept. Clear the field and search again to replace it.|Se ha mantenido tu significado. Vacía el campo y busca de nuevo para sustituirlo.|Votre sens a été conservé. Videz le champ et relancez la recherche pour le remplacer.|Deine Bedeutung wurde behalten. Leere das Feld und suche erneut, um sie zu ersetzen.
+Cerco nei dizionari…|Searching dictionaries…|Buscando en los diccionarios…|Recherche dans les dictionnaires…|Suche in Wörterbüchern…
+Cerco il significato…|Looking up the meaning…|Buscando el significado…|Recherche du sens…|Bedeutung wird gesucht…
+Attenzione|Note|Atención|Attention|Achtung
+Dai dizionari|From dictionaries|De los diccionarios|D’après les dictionnaires|Aus Wörterbüchern
+Limite di richieste raggiunto. Scrivi tu il significato o riprova più tardi.|Request limit reached. Type the meaning yourself or try later.|Límite de solicitudes alcanzado. Escribe tú el significado o prueba más tarde.|Limite de demandes atteinte. Écrivez le sens ou réessayez plus tard.|Anfragelimit erreicht. Schreibe die Bedeutung selbst oder versuche es später.
+Serve il tuo consenso per cercare il significato. Puoi scriverlo tu.|Your permission is needed to look up the meaning. You can type it yourself.|Se necesita tu permiso para buscar el significado. Puedes escribirlo tú.|Votre accord est nécessaire pour chercher le sens. Vous pouvez l’écrire.|Für die Suche ist deine Zustimmung nötig. Du kannst die Bedeutung selbst schreiben.
+Significato non trovato. Scrivilo tu o cerca di nuovo.|Meaning not found. Type it yourself or search again.|Significado no encontrado. Escríbelo tú o busca de nuevo.|Sens introuvable. Écrivez-le ou relancez la recherche.|Bedeutung nicht gefunden. Schreibe sie selbst oder suche erneut.
+Incolla prima un testo.|Paste some text first.|Pega primero un texto.|Collez d’abord un texte.|Füge zuerst einen Text ein.
+Il testo era lungo: vedi i primi 8000 caratteri.|The text was long: showing the first 8000 characters.|El texto era largo: se muestran los primeros 8000 caracteres.|Texte long : voici les 8000 premiers caractères.|Der Text war lang: Du siehst die ersten 8000 Zeichen.
+Tocca le parole che non conosci. Per un’espressione, tocca parole vicine e poi uniscile.|Tap the words you don’t know. For an expression, tap neighbouring words and then join them.|Toca las palabras que no conoces. Para una expresión, toca palabras vecinas y luego únelas.|Touchez les mots inconnus. Pour une expression, touchez des mots voisins puis réunissez-les.|Tippe auf unbekannte Wörter. Für einen Ausdruck tippe auf benachbarte Wörter und verbinde sie.
+Togli|Remove|Quitar|Retirer|Entfernen
+Unisci|Join|Unir|Réunir|Verbinden
+Massimo 15 per volta.|15 at a time at most.|Máximo 15 a la vez.|15 à la fois au maximum.|Höchstens 15 auf einmal.
+errore|error|error|erreur|Fehler
+Parola|Word|Palabra|Mot|Wort
+Significato|Meaning|Significado|Sens|Bedeutung
+È già nel vocabolario: non verrà aggiunta di nuovo.|Already in your words: it won’t be added again.|Ya está en tu vocabulario: no se añadirá otra vez.|Déjà dans votre vocabulaire : il ne sera pas ajouté.|Schon im Wortschatz: wird nicht erneut hinzugefügt.
+Salva 1 parola|Save 1 word|Guardar 1 palabra|Enregistrer 1 mot|1 Wort speichern
+Salva {n} parole|Save {n} words|Guardar {n} palabras|Enregistrer {n} mots|{n} Wörter speichern
+Completa parola e significato in ogni riga, oppure togli la riga.|Fill in word and meaning in each row, or remove the row.|Completa palabra y significado en cada fila o quita la fila.|Complétez le mot et le sens de chaque ligne, ou retirez-la.|Fülle Wort und Bedeutung in jeder Zeile aus oder entferne sie.
+Salvata 1 parola|1 word saved|1 palabra guardada|1 mot enregistré|1 Wort gespeichert
+Salvate {n} parole|{n} words saved|{n} palabras guardadas|{n} mots enregistrés|{n} Wörter gespeichert
+Già presenti: {k}.|Already there: {k}.|Ya existentes: {k}.|Déjà présents : {k}.|Schon vorhanden: {k}.
+Verifico nei dizionari: {n} di {k}.|Checking dictionaries: {n} of {k}.|Comprobando en los diccionarios: {n} de {k}.|Vérification dans les dictionnaires : {n} sur {k}.|Wird in Wörterbüchern geprüft: {n} von {k}.
+Trovate nei dizionari: {n} su {k}.|Found in dictionaries: {n} of {k}.|Encontradas en diccionarios: {n} de {k}.|Trouvés dans les dictionnaires : {n} sur {k}.|In Wörterbüchern gefunden: {n} von {k}.
+Non ho trovato testo leggibile nella foto.|No readable text found in the photo.|No se ha encontrado texto legible en la foto.|Aucun texte lisible sur la photo.|Kein lesbarer Text auf dem Foto gefunden.
+Testo letto. Controllalo, poi scegli le parole.|Text read. Check it, then choose the words.|Texto leído. Revísalo y elige las palabras.|Texte lu. Vérifiez-le, puis choisissez les mots.|Text gelesen. Prüfe ihn und wähle dann die Wörter.
+Questo formato di immagine non si apre. Prova con JPG o PNG.|This image format can’t be opened. Try JPG or PNG.|Este formato de imagen no se abre. Prueba con JPG o PNG.|Ce format d’image ne s’ouvre pas. Essayez JPG ou PNG.|Dieses Bildformat lässt sich nicht öffnen. Versuche JPG oder PNG.
+Lettura non riuscita. Riprova o incolla il testo.|Couldn’t read it. Try again or paste the text.|No se ha podido leer. Inténtalo de nuevo o pega el texto.|Lecture impossible. Réessayez ou collez le texte.|Lesen fehlgeschlagen. Versuche es erneut oder füge den Text ein.
+Modifica la parola|Edit the word|Editar la palabra|Modifier le mot|Wort bearbeiten
+Salva modifica|Save changes|Guardar cambios|Enregistrer|Änderung speichern
+«{w}» eliminata.|“{w}” deleted.|«{w}» eliminada.|« {w} » supprimé.|„{w}“ gelöscht.
+Annulla|Undo|Deshacer|Annuler|Rückgängig
+Lingua|Language|Idioma|Langue|Sprache
+Tradotta in|Translated into|Traducida a|Traduit en|Übersetzt in
+Frase|Sentence|Frase|Phrase|Satz
+Contesto|Context|Contexto|Contexte|Kontext
+Titolo|Title|Título|Titre|Titel
+Note|Notes|Notas|Notes|Notizen
+Prossimo ripasso|Next review|Próximo repaso|Prochaine révision|Nächste Wiederholung
+Copiato. Incollalo in un file .csv o in un foglio di calcolo.|Copied. Paste it into a .csv file or a spreadsheet.|Copiado. Pégalo en un archivo .csv o en una hoja de cálculo.|Copié. Collez-le dans un fichier .csv ou un tableur.|Kopiert. Füge es in eine .csv-Datei oder Tabelle ein.
+Il browser ha bloccato la copia.|The browser blocked copying.|El navegador ha bloqueado la copia.|Le navigateur a bloqué la copie.|Der Browser hat das Kopieren blockiert.
+Termina|End|Terminar|Terminer|Beenden
+{n} su 10|{n} of 10|{n} de 10|{n} sur 10|{n} von 10
+{n} di fila|{n} in a row|{n} seguidas|{n} d’affilée|{n} in Folge
+Preparo gli esercizi per «{w}»…|Preparing exercises for “{w}”…|Preparando ejercicios para «{w}»…|Préparation des exercices pour « {w} »…|Übungen für „{w}“ werden vorbereitet…
+Gli esercizi con le frasi non sono pronti|Sentence exercises aren’t ready|Los ejercicios con frases no están listos|Les exercices avec phrases ne sont pas prêts|Satzübungen sind nicht bereit
+Riprova|Try again|Reintentar|Réessayer|Erneut versuchen
+Continua senza frasi nuove|Continue without new sentences|Continuar sin frases nuevas|Continuer sans nouvelles phrases|Ohne neue Sätze fortfahren
+Inserisci la parola giusta|Put in the right word|Coloca la palabra correcta|Placez le bon mot|Setze das richtige Wort ein
+Scrivi la parola che manca|Type the missing word|Escribe la palabra que falta|Écrivez le mot manquant|Schreibe das fehlende Wort
+Traduci la frase|Translate the sentence|Traduce la frase|Traduisez la phrase|Übersetze den Satz
+Che cosa significa?|What does it mean?|¿Qué significa?|Que signifie ce mot ?|Was bedeutet das?
+Come si dice in {l}?|How do you say it in {l}?|¿Cómo se dice en {l}?|Comment dit-on en {l} ?|Wie sagt man das auf {l}?
+Tocca le coppie|Tap the pairs|Toca las parejas|Touchez les paires|Tippe auf die Paare
+In quale situazione la useresti?|When would you use it?|¿En qué situación la usarías?|Dans quelle situation l’utiliser ?|In welcher Situation passt es?
+Scrivi quello che senti|Type what you hear|Escribe lo que oyes|Écrivez ce que vous entendez|Schreibe, was du hörst
+Scrivi in {l}|Type it in {l}|Escríbelo en {l}|Écrivez en {l}|Schreibe auf {l}
+Rimetti in ordine la frase|Put the sentence in order|Ordena la frase|Remettez la phrase en ordre|Bringe den Satz in Ordnung
+La tua risposta|Your answer|Tu respuesta|Votre réponse|Deine Antwort
+La tua frase|Your sentence|Tu frase|Votre phrase|Dein Satz
+Riascolta|Play again|Escuchar otra vez|Réécouter|Nochmal anhören
+Obiettivo di oggi raggiunto: {n} esercizi.|Today’s goal reached: {n} exercises.|Objetivo de hoy cumplido: {n} ejercicios.|Objectif du jour atteint : {n} exercices.|Tagesziel erreicht: {n} Übungen.
+Puoi continuare quanto vuoi.|Keep going as long as you like.|Puedes seguir cuanto quieras.|Continuez autant que vous voulez.|Mach weiter, solange du willst.
+{n} esercizi fatti, si continua.|{n} exercises done, on we go.|{n} ejercicios hechos, seguimos.|{n} exercices faits, on continue.|{n} Übungen geschafft, weiter geht’s.
+Non la so|I don’t know|No la sé|Je ne sais pas|Weiß ich nicht
+Controlla|Check|Comprobar|Vérifier|Prüfen
+Ecco la risposta|Here’s the answer|Esta es la respuesta|Voici la réponse|Hier ist die Antwort
+Non proprio|Not quite|No exactamente|Pas tout à fait|Nicht ganz
+Giusto, ma attenzione agli accenti|Correct, but mind the accents|Correcto, pero cuidado con los acentos|Juste, mais attention aux accents|Richtig, aber achte auf die Akzente
+Parola giusta, qui però cambia forma|Right word, but the form changes here|Palabra correcta, pero aquí cambia de forma|Bon mot, mais la forme change ici|Richtiges Wort, aber hier in anderer Form
+Quasi: una lettera di differenza|Almost: one letter off|Casi: una letra de diferencia|Presque : une lettre de différence|Fast: ein Buchstabe Unterschied
+Bene|Good|Bien|Bien|Gut
+Esatto|Correct|Correcto|Exact|Richtig
+Risposta sbagliata|Wrong answer|Respuesta incorrecta|Mauvaise réponse|Falsche Antwort
+Continua|Continue|Continuar|Continuer|Weiter
+Segna come sbagliata|Mark as wrong|Marcar como incorrecta|Compter comme fausse|Als falsch werten
+La mia era valida|Mine was valid|La mía era válida|La mienne était valable|Meine war richtig
+Fatto, con qualche errore|Done, with some mistakes|Hecho, con algún error|Terminé, avec quelques erreurs|Fertig, mit ein paar Fehlern
+Tutte le coppie giuste|All pairs correct|Todas las parejas correctas|Toutes les paires sont justes|Alle Paare richtig
+{n} giuste su {k}|{n} correct out of {k}|{n} correctas de {k}|{n} justes sur {k}|{n} von {k} richtig
+Le parole su cui insistere:|Words to work on:|Palabras para insistir:|Les mots à retravailler :|Wörter zum Weiterüben:
+Nessun errore.|No mistakes.|Ningún error.|Aucune erreur.|Keine Fehler.
+Torna agli esercizi|Back to practice|Volver a los ejercicios|Retour aux exercices|Zurück zum Üben
+Inizia gli esercizi|Start practising|Empezar los ejercicios|Commencer les exercices|Übungen starten
+Scrivi la parola|Type the word|Escribe la palabra|Écrivez le mot|Wort eingeben
+Traduci in|Translate into|Traducir a|Traduire en|Übersetzen in
+Compare da solo dopo la parola|Appears by itself after the word|Aparece solo después de la palabra|Apparaît tout seul après le mot|Erscheint nach dem Wort von selbst
+Cerca di nuovo|Search again|Buscar de nuevo|Chercher à nouveau|Erneut suchen
+Frase in cui l’hai trovata (facoltativa)|Sentence where you found it (optional)|Frase donde la encontraste (opcional)|Phrase où vous l’avez trouvé (facultatif)|Satz, in dem es vorkam (optional)
+Dove l’hai incontrata|Where you came across it|Dónde la encontraste|Où vous l’avez rencontré|Wo es dir begegnet ist
+Titolo o persona|Title or person|Título o persona|Titre ou personne|Titel oder Person
+Facoltativo|Optional|Opcional|Facultatif|Optional
+Note, sinonimi, pronuncia|Notes, synonyms, pronunciation|Notas, sinónimos, pronunciación|Notes, synonymes, prononciation|Notizen, Synonyme, Aussprache
+Annulla modifica|Cancel editing|Cancelar edición|Annuler la modification|Bearbeiten abbrechen
+Aggiungi da un testo|Add from a text|Añadir desde un texto|Ajouter depuis un texte|Aus einem Text hinzufügen
+Incolla un dialogo, dei sottotitoli o una pagina, poi tocca le parole che non conosci.|Paste a dialogue, subtitles or a page, then tap the words you don’t know.|Pega un diálogo, subtítulos o una página y toca las palabras que no conoces.|Collez un dialogue, des sous-titres ou une page, puis touchez les mots inconnus.|Füge einen Dialog, Untertitel oder eine Seite ein und tippe auf unbekannte Wörter.
+Testo|Text|Texto|Texte|Text
+Lingua del testo|Text language|Idioma del texto|Langue du texte|Sprache des Textes
+Da dove viene|Where it’s from|De dónde viene|D’où il vient|Woher er stammt
+Scegli le parole|Choose words|Elegir palabras|Choisir les mots|Wörter auswählen
+Leggi da una foto|Read from a photo|Leer de una foto|Lire une photo|Aus Foto lesen
+Cerca i significati|Find meanings|Buscar significados|Chercher les sens|Bedeutungen suchen
+Cambia testo|Change text|Cambiar texto|Changer de texte|Text ändern
+Controlla e correggi prima di salvare. Dopo il salvataggio i significati vengono verificati nei dizionari, uno alla volta.|Check and correct before saving. After that, meanings are checked in dictionaries one by one.|Revisa y corrige antes de guardar. Después los significados se comprueban en diccionarios, uno a uno.|Vérifiez et corrigez avant d’enregistrer. Les sens sont ensuite vérifiés dans les dictionnaires, un par un.|Prüfe und korrigiere vor dem Speichern. Danach werden die Bedeutungen einzeln in Wörterbüchern geprüft.
+Salva|Save|Guardar|Enregistrer|Speichern
+Torna al testo|Back to the text|Volver al texto|Retour au texte|Zurück zum Text
+Ultime parole|Latest words|Últimas palabras|Derniers mots|Neueste Wörter
+Aggiungi un elenco in una volta|Add a list at once|Añadir una lista de una vez|Ajouter une liste d’un coup|Liste auf einmal hinzufügen
+Una parola per riga, nel formato: parola = significato. Verrà usata la lingua scelta sopra. In questo caso il significato lo scrivi tu.|One word per line, in the format: word = meaning. The language chosen above is used. Here you type the meaning yourself.|Una palabra por línea, con el formato: palabra = significado. Se usará el idioma elegido arriba. En este caso el significado lo escribes tú.|Un mot par ligne, au format : mot = sens. La langue choisie plus haut sera utilisée. Ici, vous écrivez le sens vous-même.|Ein Wort pro Zeile im Format: Wort = Bedeutung. Es gilt die oben gewählte Sprache. Die Bedeutung schreibst du hier selbst.
+Aggiungi elenco|Add list|Añadir lista|Ajouter la liste|Liste hinzufügen
+Senza fine: continuano finché premi Termina.|Endless: they go on until you press End.|Sin fin: continúan hasta que pulses Terminar.|Sans fin : ils continuent jusqu’à Terminer.|Endlos: Es geht weiter, bis du auf „Beenden“ tippst.
+Parole|Words|Palabras|Mots|Wörter
+Da ripassare oggi|To review today|Por repasar hoy|À réviser aujourd’hui|Heute zu wiederholen
+Le più difficili|The hardest|Las más difíciles|Les plus difficiles|Die schwierigsten
+Inizia|Start|Empezar|Commencer|Starten
+Cerca|Search|Buscar|Rechercher|Suchen
+Ordina|Sort|Ordenar|Trier|Sortieren
+Più recenti|Newest|Más recientes|Plus récents|Neueste
+Alfabetico|Alphabetical|Alfabético|Alphabétique|Alphabetisch
+Più difficili|Hardest|Más difíciles|Plus difficiles|Schwierigste
+Il tuo vocabolario|Your words|Tu vocabulario|Votre vocabulaire|Dein Wortschatz
+Copia come CSV|Copy as CSV|Copiar como CSV|Copier en CSV|Als CSV kopieren
+Mostra altre|Show more|Mostrar más|Afficher plus|Mehr anzeigen
+Prima|Previous|Anterior|Précédent|Zurück
+Dopo|Next|Siguiente|Suivant|Weiter
+Giorni pieni: obiettivo raggiunto. Giorni chiari: hai fatto qualche esercizio.|Filled days: goal reached. Light days: some practice done.|Días llenos: objetivo cumplido. Días claros: hiciste algún ejercicio.|Jours pleins : objectif atteint. Jours clairs : quelques exercices faits.|Volle Tage: Ziel erreicht. Helle Tage: etwas geübt.
+Ripassi in arrivo|Upcoming reviews|Próximos repasos|Révisions à venir|Anstehende Wiederholungen
+Quanto sono solide|How solid they are|Qué tan afianzadas están|Niveau d’acquisition|Wie gefestigt sie sind
+Parole per lingua|Words by language|Palabras por idioma|Mots par langue|Wörter nach Sprache
+Generale|General|General|Général|Allgemein
+Lingua dell’app|App language|Idioma de la app|Langue de l’app|App-Sprache
+Automatica|Automatic|Automático|Automatique|Automatisch
+Tema|Theme|Tema|Thème|Design
+Automatico|Automatic|Automático|Automatique|Automatisch
+Chiaro|Light|Claro|Clair|Hell
+Scuro|Dark|Oscuro|Sombre|Dunkel
+Dimensione del testo|Text size|Tamaño del texto|Taille du texte|Textgröße
+Normale|Normal|Normal|Normale|Normal
+Grande|Large|Grande|Grande|Groß
+Molto grande|Extra large|Muy grande|Très grande|Sehr groß
+Obiettivo al giorno|Daily goal|Objetivo diario|Objectif par jour|Tagesziel
+Esercizi di ascolto|Listening exercises|Ejercicios de escucha|Exercices d’écoute|Hörübungen
+Disattivali quando non puoi usare l’audio.|Turn them off when you can’t use sound.|Desactívalos cuando no puedas usar el sonido.|Désactivez-les quand vous ne pouvez pas utiliser le son.|Schalte sie aus, wenn du keinen Ton nutzen kannst.
+Pronuncia automatica|Automatic pronunciation|Pronunciación automática|Prononciation automatique|Automatische Aussprache
+Leggi la parola ad alta voce dopo ogni risposta.|Read the word aloud after each answer.|Lee la palabra en voz alta tras cada respuesta.|Lire le mot à voix haute après chaque réponse.|Wort nach jeder Antwort vorlesen.
+Correzione severa|Strict marking|Corrección estricta|Correction stricte|Strenge Korrektur
+Conta come errore anche una lettera, un accento o una forma sbagliata.|A wrong letter, accent or form also counts as a mistake.|También cuenta como error una letra, un acento o una forma incorrecta.|Une lettre, un accent ou une forme incorrecte compte aussi comme erreur.|Auch ein falscher Buchstabe, Akzent oder eine falsche Form zählt als Fehler.
+Dati|Data|Datos|Données|Daten
+Copia tutto il vocabolario come CSV|Copy all words as CSV|Copiar todas las palabras como CSV|Copier tous les mots en CSV|Alle Wörter als CSV kopieren
+Il dispositivo non ha voci: ascolto e pronuncia non sono disponibili.|This device has no voices: listening and pronunciation aren’t available.|Este dispositivo no tiene voces: escucha y pronunciación no disponibles.|Aucune voix sur cet appareil : écoute et prononciation indisponibles.|Dieses Gerät hat keine Stimmen: Hören und Aussprache sind nicht verfügbar.
+Profili|Profiles|Perfiles|Profils|Profile
+Ogni profilo ha parole, obiettivo, progressi e impostazioni propri. La scelta vale per questo dispositivo.|Each profile has its own words, goal, progress and settings. The choice applies to this device.|Cada perfil tiene sus palabras, objetivo, progreso y ajustes. La elección vale para este dispositivo.|Chaque profil a ses mots, son objectif, ses progrès et ses réglages. Le choix vaut pour cet appareil.|Jedes Profil hat eigene Wörter, Ziele, Fortschritte und Einstellungen. Die Auswahl gilt für dieses Gerät.
+Principale|Main|Principal|Principal|Hauptprofil
+Nome del nuovo profilo|New profile name|Nombre del nuevo perfil|Nom du nouveau profil|Name des neuen Profils
+Aggiungi|Add|Añadir|Ajouter|Hinzufügen
+Nome del profilo in uso|Name of the current profile|Nombre del perfil en uso|Nom du profil actuel|Name des aktuellen Profils
+Elimina questo profilo|Delete this profile|Eliminar este perfil|Supprimer ce profil|Dieses Profil löschen
+Tocca di nuovo per eliminare «{w}» e {n} parole. Non si può annullare.|Tap again to delete “{w}” and {n} words. This can’t be undone.|Toca otra vez para eliminar «{w}» y {n} palabras. No se puede deshacer.|Touchez encore pour supprimer « {w} » et {n} mots. C’est irréversible.|Erneut tippen, um „{w}“ und {n} Wörter zu löschen. Nicht rückgängig zu machen.
+Profilo «{w}» eliminato.|Profile “{w}” deleted.|Perfil «{w}» eliminado.|Profil « {w} » supprimé.|Profil „{w}“ gelöscht.
+C’è già un profilo con questo nome.|There’s already a profile with this name.|Ya hay un perfil con este nombre.|Un profil porte déjà ce nom.|Es gibt schon ein Profil mit diesem Namen.
+Profilo|Profile|Perfil|Profil|Profil
+in uso|in use|en uso|actif|aktiv
+«{w}» spostata in {p}.|“{w}” moved to {p}.|«{w}» movida a {p}.|« {w} » déplacé vers {p}.|„{w}“ nach {p} verschoben.
+Ritmo dei ripassi|Review pace|Ritmo de repaso|Rythme des révisions|Wiederholungstempo
+Fitto|Frequent|Intenso|Soutenu|Häufig
+Rilassato|Relaxed|Relajado|Détendu|Entspannt
+Fitto accorcia le pause tra i ripassi di circa il 40%, Rilassato le allunga di circa il 50%. Vale dal prossimo ripasso di ogni parola.|Frequent shortens the gaps between reviews by about 40%, Relaxed lengthens them by about 50%. It applies from each word’s next review.|Intenso acorta las pausas entre repasos un 40 % aproximadamente; Relajado las alarga un 50 %. Vale desde el próximo repaso de cada palabra.|Soutenu raccourcit les pauses d’environ 40 %, Détendu les allonge d’environ 50 %. Effet dès la prochaine révision de chaque mot.|„Häufig“ verkürzt die Pausen um etwa 40 %, „Entspannt“ verlängert sie um etwa 50 %. Gilt ab der nächsten Wiederholung jedes Wortes.
+Importa parole|Import words|Importar palabras|Importer des mots|Wörter importieren
+Scegli un file|Choose a file|Elegir un archivo|Choisir un fichier|Datei auswählen
+Oppure incolla qui il contenuto|Or paste the content here|O pega aquí el contenido|Ou collez le contenu ici|Oder Inhalt hier einfügen
+Accetta un backup di questa app, un CSV o un elenco esportato da Anki o Quizlet: parola nella prima colonna, significato nella seconda.|Accepts a backup from this app, a CSV or a list exported from Anki or Quizlet: word in the first column, meaning in the second.|Acepta una copia de esta app, un CSV o una lista exportada de Anki o Quizlet: palabra en la primera columna, significado en la segunda.|Accepte une sauvegarde de cette app, un CSV ou une liste exportée d’Anki ou Quizlet : mot en première colonne, sens en deuxième.|Akzeptiert ein Backup dieser App, eine CSV oder eine Liste aus Anki oder Quizlet: Wort in der ersten Spalte, Bedeutung in der zweiten.
+Lingua, se manca nel file|Language, if missing in the file|Idioma, si falta en el archivo|Langue, si absente du fichier|Sprache, falls sie fehlt
+Significati in|Meanings in|Significados en|Sens en|Bedeutungen auf
+Controlla il file|Check the file|Revisar el archivo|Vérifier le fichier|Datei prüfen
+Importa {n} parole|Import {n} words|Importar {n} palabras|Importer {n} mots|{n} Wörter importieren
+Nuove: {n}. Già presenti, saltate: {k}. Righe incomplete: {e}.|New: {n}. Already there, skipped: {k}. Incomplete rows: {e}.|Nuevas: {n}. Ya existentes, omitidas: {k}. Filas incompletas: {e}.|Nouveaux : {n}. Déjà présents, ignorés : {k}. Lignes incomplètes : {e}.|Neu: {n}. Schon vorhanden, übersprungen: {k}. Unvollständige Zeilen: {e}.
+Le parole senza data di ripasso vengono distribuite: 20 al giorno.|Words without a review date are spread out: 20 a day.|Las palabras sin fecha de repaso se reparten: 20 al día.|Les mots sans date de révision sont répartis : 20 par jour.|Wörter ohne Wiederholungsdatum werden verteilt: 20 pro Tag.
+Il file supera il limite: importo le prime 2000 parole.|The file is over the limit: importing the first 2000 words.|El archivo supera el límite: se importan las primeras 2000 palabras.|Fichier trop long : import des 2000 premiers mots.|Datei über dem Limit: Die ersten 2000 Wörter werden importiert.
+Non ho trovato parole da importare.|No words to import were found.|No se han encontrado palabras para importar.|Aucun mot à importer.|Keine Wörter zum Importieren gefunden.
+Importo {n} di {k}… Tieni aperta la pagina.|Importing {n} of {k}… Keep the page open.|Importando {n} de {k}… Mantén la página abierta.|Import {n} sur {k}… Gardez la page ouverte.|Importiere {n} von {k}… Seite geöffnet lassen.
+Importate {n} parole.|{n} words imported.|{n} palabras importadas.|{n} mots importés.|{n} Wörter importiert.
+Importazione interrotta dopo {n} parole. Riprova: quelle già presenti vengono saltate.|Import stopped after {n} words. Try again: words already there are skipped.|Importación interrumpida tras {n} palabras. Inténtalo de nuevo: las existentes se omiten.|Import interrompu après {n} mots. Réessayez : les mots déjà présents sont ignorés.|Import nach {n} Wörtern abgebrochen. Versuche es erneut: Vorhandene werden übersprungen.
+Giochi|Games|Juegos|Jeux|Spiele
+Allenamento|Training|Entrenamiento|Entraînement|Training
+Sfida 60 secondi|60-second challenge|Reto de 60 segundos|Défi 60 secondes|60-Sekunden-Duell
+Vero o falso, contro il tempo|True or false, against the clock|Verdadero o falso, contra reloj|Vrai ou faux, contre la montre|Richtig oder falsch, gegen die Uhr
+Memory|Memory|Memoria|Memory|Paare finden
+Trova parole e significati|Find words and meanings|Encuentra palabras y significados|Trouvez mots et sens|Finde Wörter und Bedeutungen
+Parola nascosta|Hidden word|Palabra oculta|Mot caché|Verstecktes Wort
+Scoprila lettera per lettera|Uncover it letter by letter|Descúbrela letra a letra|Découvrez-le lettre par lettre|Decke es Buchstabe für Buchstabe auf
+Storia a bivi|Branching story|Historia con decisiones|Histoire à choix|Geschichte mit Wahl
+Decidi tu come continua|You decide what happens next|Tú decides cómo sigue|Vous décidez de la suite|Du entscheidest, wie es weitergeht
+Dialogo con missione|Mission chat|Diálogo con misión|Dialogue avec mission|Dialog mit Mission
+Parla e usa le tue parole|Chat and use your words|Habla y usa tus palabras|Parlez et placez vos mots|Sprich und nutze deine Wörter
+Record: {n}|Best: {n}|Récord: {n}|Record : {n}|Rekord: {n}
+Preparo il gioco…|Preparing the game…|Preparando el juego…|Préparation du jeu…|Spiel wird vorbereitet…
+Servono più parole per questo gioco. Aggiungine qualcuna dalla sezione Oggi.|This game needs more words. Add some from Today.|Este juego necesita más palabras. Añade algunas desde Hoy.|Ce jeu demande plus de mots. Ajoutez-en depuis Aujourd’hui.|Für dieses Spiel braucht es mehr Wörter. Füge unter „Heute“ welche hinzu.
+Vuol dire questo?|Does it mean this?|¿Significa esto?|Est-ce le bon sens ?|Bedeutet es das?
+Vero|True|Verdadero|Vrai|Richtig
+Falso|False|Falso|Faux|Falsch
+{n} punti|{n} points|{n} puntos|{n} points|{n} Punkte
+Nuovo record!|New record!|¡Nuevo récord!|Nouveau record !|Neuer Rekord!
+Tempo scaduto|Time’s up|Se acabó el tiempo|Temps écoulé|Zeit abgelaufen
+{n} giuste su {k}. Serie migliore: {b}.|{n} correct out of {k}. Best streak: {b}.|{n} correctas de {k}. Mejor racha: {b}.|{n} justes sur {k}. Meilleure série : {b}.|{n} von {k} richtig. Beste Serie: {b}.
+Da rivedere:|To look at again:|Para repasar:|À revoir :|Noch mal ansehen:
+Gioca ancora|Play again|Jugar otra vez|Rejouer|Noch einmal
+Tutti i giochi|All games|Todos los juegos|Tous les jeux|Alle Spiele
+{n} mosse|{n} moves|{n} jugadas|{n} coups|{n} Züge
+Carta coperta|Face-down card|Carta oculta|Carte cachée|Verdeckte Karte
+Finito in {n} mosse|Finished in {n} moves|Terminado en {n} jugadas|Terminé en {n} coups|Geschafft in {n} Zügen
+Tentativi: {n}|Tries left: {n}|Intentos: {n}|Essais : {n}|Versuche: {n}
+Parola trovata|Word found|Palabra encontrada|Mot trouvé|Wort gefunden
+La parola era questa|This was the word|La palabra era esta|C’était ce mot|Das war das Wort
+Prossima parola|Next word|Siguiente palabra|Mot suivant|Nächstes Wort
+Lettera nascosta|Hidden letter|Letra oculta|Lettre cachée|Verdeckter Buchstabe
+Scegli il genere|Choose the genre|Elige el género|Choisissez le genre|Wähle das Genre
+Mistero|Mystery|Misterio|Mystère|Krimi
+Avventura|Adventure|Aventura|Aventure|Abenteuer
+Commedia|Comedy|Comedia|Comédie|Komödie
+Fantascienza|Science fiction|Ciencia ficción|Science-fiction|Science-Fiction
+Livello|Level|Nivel|Niveau|Niveau
+Facile|Easy|Fácil|Facile|Leicht
+Medio|Medium|Medio|Moyen|Mittel
+Avanzato|Advanced|Avanzado|Avancé|Fortgeschritten
+Capitolo {n}|Chapter {n}|Capítulo {n}|Chapitre {n}|Kapitel {n}
+Completa la storia: quale parola va qui?|Complete the story: which word goes here?|Completa la historia: ¿qué palabra va aquí?|Complétez l’histoire : quel mot va ici ?|Vervollständige die Geschichte: Welches Wort passt?
+Mostra la traduzione|Show the translation|Mostrar la traducción|Afficher la traduction|Übersetzung zeigen
+Come continua?|What happens next?|¿Cómo sigue?|Et ensuite ?|Wie geht es weiter?
+Scegli la scena|Choose the scene|Elige la escena|Choisissez la scène|Wähle die Szene
+Al bar|At the café|En el bar|Au café|Im Café
+In viaggio|Travelling|De viaje|En voyage|Auf Reisen
+Colloquio di lavoro|Job interview|Entrevista de trabajo|Entretien d’embauche|Vorstellungsgespräch
+Sorprendimi|Surprise me|Sorpréndeme|Surprenez-moi|Überrasch mich
+Missione: usa queste parole mentre parli|Mission: use these words as you chat|Misión: usa estas palabras al hablar|Mission : placez ces mots dans la conversation|Mission: Verwende diese Wörter im Gespräch
+Scrivi la tua battuta|Write your line|Escribe tu frase|Écrivez votre réplique|Schreibe deinen Satz
+Invia|Send|Enviar|Envoyer|Senden
+Meglio così|Better this way|Mejor así|Plutôt ainsi|Besser so
+Missione compiuta! Puoi continuare a parlare o fermarti qui.|Mission accomplished! Keep chatting or stop here.|¡Misión cumplida! Puedes seguir hablando o parar aquí.|Mission accomplie ! Continuez ou arrêtez-vous ici.|Mission erfüllt! Sprich weiter oder höre hier auf.
+Personaggio|Character|Personaje|Personnage|Figur
+Tu|You|Tú|Vous|Du
+Significato non trovato nei dizionari. Scrivilo tu.|Meaning not found in the dictionaries. Type it yourself.|Significado no encontrado en los diccionarios. Escríbelo tú.|Sens introuvable dans les dictionnaires. Écrivez-le.|Bedeutung nicht in den Wörterbüchern gefunden. Schreibe sie selbst.
+Dizionari non raggiungibili. Controlla la connessione o scrivi tu il significato.|Dictionaries can’t be reached. Check your connection or type the meaning yourself.|No se puede acceder a los diccionarios. Revisa la conexión o escribe tú el significado.|Dictionnaires inaccessibles. Vérifiez la connexion ou écrivez le sens.|Wörterbücher nicht erreichbar. Prüfe die Verbindung oder schreibe die Bedeutung selbst.
+Traduzione automatica, da controllare|Machine translation, please check|Traducción automática, revísala|Traduction automatique, à vérifier|Maschinelle Übersetzung, bitte prüfen
+Forma di «{w}».|Form of “{w}”.|Forma de «{w}».|Forme de « {w} ».|Form von „{w}“.
+La prima volta scarico frasi vere da Tatoeba. Poi restano salvate.|The first time, real sentences are downloaded from Tatoeba. After that they stay saved.|La primera vez se descargan frases reales de Tatoeba. Después quedan guardadas.|La première fois, de vraies phrases sont téléchargées depuis Tatoeba. Elles restent ensuite enregistrées.|Beim ersten Mal werden echte Sätze von Tatoeba geladen. Danach bleiben sie gespeichert.
+Frasi non raggiungibili: controlla la connessione.|Sentences can’t be reached: check your connection.|No se puede acceder a las frases: revisa la conexión.|Phrases inaccessibles : vérifiez la connexion.|Sätze nicht erreichbar: Prüfe die Verbindung.
+Cerco i significati: {n} di {k}…|Finding meanings: {n} of {k}…|Buscando significados: {n} de {k}…|Recherche des sens : {n} sur {k}…|Bedeutungen werden gesucht: {n} von {k}…
+Controlla e correggi prima di salvare.|Check and correct before saving.|Revisa y corrige antes de guardar.|Vérifiez et corrigez avant d’enregistrer.|Prüfe und korrigiere vor dem Speichern.
+Le parole restano solo su questo dispositivo. Scarica ogni tanto un backup.|Your words stay on this device only. Download a backup now and then.|Las palabras se guardan solo en este dispositivo. Descarga una copia de vez en cuando.|Vos mots restent uniquement sur cet appareil. Téléchargez une sauvegarde de temps en temps.|Deine Wörter bleiben nur auf diesem Gerät. Lade ab und zu ein Backup herunter.
+Scarica il backup (CSV)|Download backup (CSV)|Descargar copia (CSV)|Télécharger la sauvegarde (CSV)|Backup herunterladen (CSV)
+Memoria del dispositivo piena: scarica un backup ed elimina qualche parola.|Device storage is full: download a backup and delete some words.|Memoria del dispositivo llena: descarga una copia y elimina algunas palabras.|Stockage plein : téléchargez une sauvegarde et supprimez quelques mots.|Gerätespeicher voll: Lade ein Backup herunter und lösche einige Wörter.
+Informazioni|About|Información|Informations|Informationen
+Significati da Wiktionary (CC BY-SA), traduzioni di MyMemory e sinonimi inglesi di Datamuse. Frasi da Tatoeba (CC BY 2.0 FR). Le parole che cerchi vengono inviate a questi servizi; il resto rimane sul dispositivo.|Meanings from Wiktionary (CC BY-SA), translations by MyMemory and English synonyms by Datamuse. Sentences from Tatoeba (CC BY 2.0 FR). The words you look up are sent to these services; everything else stays on your device.|Significados de Wiktionary (CC BY-SA), traducciones de MyMemory y sinónimos ingleses de Datamuse. Frases de Tatoeba (CC BY 2.0 FR). Las palabras que buscas se envían a estos servicios; lo demás se queda en el dispositivo.|Sens issus de Wiktionary (CC BY-SA), traductions de MyMemory et synonymes anglais de Datamuse. Phrases de Tatoeba (CC BY 2.0 FR). Les mots recherchés sont envoyés à ces services ; le reste demeure sur l’appareil.|Bedeutungen aus Wiktionary (CC BY-SA), Übersetzungen von MyMemory und englische Synonyme von Datamuse. Sätze von Tatoeba (CC BY 2.0 FR). Gesuchte Wörter werden an diese Dienste gesendet; alles andere bleibt auf dem Gerät.
+Prova con 12 parole|Try 12 sample words|Probar con 12 palabras|Essayer avec 12 mots|Mit 12 Wörtern testen
+Sostantivo|Noun|Sustantivo|Nom|Substantiv
+Verbo|Verb|Verbo|Verbe|Verb
+Aggettivo|Adjective|Adjetivo|Adjectif|Adjektiv
+Avverbio|Adverb|Adverbio|Adverbe|Adverb
+Espressione|Expression|Expresión|Expression|Ausdruck
+Confermato da {n} fonti|Confirmed by {n} sources|Confirmado por {n} fuentes|Confirmé par {n} sources|Von {n} Quellen bestätigt
+Altri significati: tocca per aggiungerli|Other meanings: tap to add them|Otros significados: toca para añadirlos|Autres sens : touchez pour les ajouter|Weitere Bedeutungen: zum Hinzufügen tippen
+Controlla su|Check on|Consultar en|Vérifier sur|Nachschlagen bei
+Sinonimi|Synonyms|Sinónimos|Synonymes|Synonyme
+Account|Account|Cuenta|Compte|Konto
+Accedi per ritrovare parole e progressi su tutti i tuoi dispositivi. È facoltativo.|Sign in to find your words and progress on all your devices. It’s optional.|Inicia sesión para tener tus palabras y tu progreso en todos tus dispositivos. Es opcional.|Connectez-vous pour retrouver mots et progrès sur tous vos appareils. C’est facultatif.|Melde dich an, um Wörter und Fortschritt auf allen Geräten zu haben. Das ist freiwillig.
+Email|Email|Correo|E-mail|E-Mail
+Password|Password|Contraseña|Mot de passe|Passwort
+Accedi|Sign in|Iniciar sesión|Se connecter|Anmelden
+Crea account|Create account|Crear cuenta|Créer un compte|Konto erstellen
+Password dimenticata?|Forgot your password?|¿Has olvidado la contraseña?|Mot de passe oublié ?|Passwort vergessen?
+Email e parole vengono salvate su Google Firebase. La password la gestisce Firebase: chi cura il sito non può vederla.|Your email and words are stored on Google Firebase. Firebase handles the password: whoever runs this site can’t see it.|El correo y las palabras se guardan en Google Firebase. Firebase gestiona la contraseña: quien lleva el sitio no puede verla.|L’e-mail et les mots sont stockés sur Google Firebase. Firebase gère le mot de passe : le responsable du site ne peut pas le voir.|E-Mail und Wörter werden bei Google Firebase gespeichert. Das Passwort verwaltet Firebase: Der Betreiber der Seite kann es nicht sehen.
+Collegato come {w}|Signed in as {w}|Sesión iniciada como {w}|Connecté en tant que {w}|Angemeldet als {w}
+Sincronizzo…|Syncing…|Sincronizando…|Synchronisation…|Wird synchronisiert…
+Tutto sincronizzato alle {w}.|All synced at {w}.|Todo sincronizado a las {w}.|Tout est synchronisé à {w}.|Alles synchronisiert um {w}.
+Sei offline: sincronizzo appena torna la connessione.|You’re offline: syncing resumes when you’re back online.|Sin conexión: se sincronizará cuando vuelva.|Hors ligne : la synchronisation reprendra au retour de la connexion.|Offline: Synchronisiert wird, sobald du wieder online bist.
+Sincronizzazione non riuscita. Le parole sono al sicuro su questo dispositivo.|Sync failed. Your words are safe on this device.|La sincronización ha fallado. Tus palabras están a salvo en este dispositivo.|Échec de la synchronisation. Vos mots sont en sécurité sur cet appareil.|Synchronisierung fehlgeschlagen. Deine Wörter sind auf diesem Gerät sicher.
+Sincronizza ora|Sync now|Sincronizar ahora|Synchroniser|Jetzt synchronisieren
+Esci|Sign out|Cerrar sesión|Se déconnecter|Abmelden
+Esci e cancella le parole da questo dispositivo|Sign out and erase words from this device|Cerrar sesión y borrar las palabras de este dispositivo|Se déconnecter et effacer les mots de cet appareil|Abmelden und Wörter von diesem Gerät löschen
+Elimina account|Delete account|Eliminar cuenta|Supprimer le compte|Konto löschen
+Scrivi la password e tocca di nuovo per eliminare account e dati online. Non si può annullare. Le parole restano su questo dispositivo.|Type your password and tap again to delete your account and online data. This can’t be undone. Words stay on this device.|Escribe la contraseña y toca otra vez para eliminar la cuenta y los datos en línea. No se puede deshacer. Las palabras se quedan en este dispositivo.|Saisissez le mot de passe et touchez encore pour supprimer compte et données en ligne. C’est irréversible. Les mots restent sur cet appareil.|Gib das Passwort ein und tippe erneut, um Konto und Online-Daten zu löschen. Nicht rückgängig zu machen. Die Wörter bleiben auf diesem Gerät.
+Account eliminato.|Account deleted.|Cuenta eliminada.|Compte supprimé.|Konto gelöscht.
+Email o password non corretti.|Wrong email or password.|Correo o contraseña incorrectos.|E-mail ou mot de passe incorrect.|E-Mail oder Passwort falsch.
+Esiste già un account con questa email: prova ad accedere.|An account with this email already exists: try signing in.|Ya existe una cuenta con este correo: prueba a iniciar sesión.|Un compte existe déjà avec cet e-mail : connectez-vous.|Mit dieser E-Mail gibt es schon ein Konto: Melde dich an.
+Scrivi un’email valida e una password di almeno 8 caratteri.|Enter a valid email and a password of at least 8 characters.|Escribe un correo válido y una contraseña de al menos 8 caracteres.|Saisissez un e-mail valide et un mot de passe d’au moins 8 caractères.|Gib eine gültige E-Mail und ein Passwort mit mindestens 8 Zeichen ein.
+Troppi tentativi. Aspetta qualche minuto.|Too many attempts. Wait a few minutes.|Demasiados intentos. Espera unos minutos.|Trop de tentatives. Patientez quelques minutes.|Zu viele Versuche. Warte ein paar Minuten.
+Accesso non riuscito|Sign-in failed|No se ha podido iniciar sesión|Échec de la connexion|Anmeldung fehlgeschlagen
+Se l’account esiste, riceverai un’email per scegliere una nuova password. Controlla anche lo spam.|If the account exists, you’ll get an email to choose a new password. Check spam too.|Si la cuenta existe, recibirás un correo para elegir otra contraseña. Mira también el spam.|Si le compte existe, vous recevrez un e-mail pour choisir un nouveau mot de passe. Vérifiez aussi les spams.|Falls das Konto existiert, erhältst du eine E-Mail für ein neues Passwort. Sieh auch im Spam nach.
+Scrivi prima la tua email.|Type your email first.|Escribe primero tu correo.|Saisissez d’abord votre e-mail.|Gib zuerst deine E-Mail ein.
+Su questo dispositivo ci sono parole di un altro account. Che cosa faccio?|This device has words from another account. What should happen?|En este dispositivo hay palabras de otra cuenta. ¿Qué hago?|Cet appareil contient les mots d’un autre compte. Que faire ?|Auf diesem Gerät sind Wörter eines anderen Kontos. Was soll passieren?
+Sostituiscile con le mie|Replace them with mine|Sustituirlas por las mías|Les remplacer par les miens|Durch meine ersetzen
+Uniscile alle mie|Merge them with mine|Unirlas a las mías|Les fusionner avec les miens|Mit meinen zusammenführen
+Sessione scaduta: accedi di nuovo.|Session expired: sign in again.|Sesión caducada: inicia sesión de nuevo.|Session expirée : reconnectez-vous.|Sitzung abgelaufen: Melde dich erneut an.`.split('\n').map(l=>{const a=l.split('|');return[a[0],a]}));
+const UI=()=>cfg.ui==='auto'?UIS.find(l=>(navigator.language||'').toLowerCase().startsWith(l))||'en':cfg.ui;
+const T=(k,v)=>{let x=TR.get(k)?.[UIS.indexOf(UI())]??k;if(v)x=x.replace(/\{(\w)\}/g,(m,n)=>v[n]??m);return x};
+const names={},rl=l=>{if(l==='xx')return T('Altra lingua');const u=UI();try{names[u]??=new Intl.DisplayNames(u,{type:'language'});const x=names[u].of(l);if(x&&x!==l)return x}catch{}return LANGS[l]||l},dn=l=>{const x=rl(l);return x[0].toUpperCase()+x.slice(1)};
+/* testi fissi della pagina: si ricorda l'originale italiano di ognuno */
+const FIX=[];{const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,n=>/SCRIPT|STYLE/.test(n.parentNode.tagName)||!TR.has(n.data.trim())?2:1);while(tw.nextNode())FIX.push([tw.currentNode,'data',tw.currentNode.data.trim()]);
+for(const e of document.querySelectorAll('[placeholder],[aria-label]'))for(const a of['placeholder','ariaLabel'])if(TR.has(e[a]))FIX.push([e,a,e[a]])}
+function look1(){ls.set('theme',cfg.theme,'main');const d=document.documentElement;d.lang=UI();if(cfg.theme==='auto')delete d.dataset.mine;else d.dataset.mine=cfg.theme;d.style.setProperty('--z',cfg.size);for(const[n,p,k]of FIX)n[p]=T(k)}
+function applyCfg(){look1();menus();$('ftitle').textContent=T(edit?'Modifica la parola':'Che parola hai incontrato?');$('save').textContent=T(edit?'Salva modifica':'Salva parola');
+  for(const k of['ui','theme','size','pace'])$('s_'+k).value=cfg[k];for(const k of['listen','say','strict'])$('s_'+k).checked=cfg[k];if(TX)paintSel();show(tab)}
+function pullCfg(){const n=days.settings;if(!n)return;let ch=false;for(const k in DEF)if(k in n&&n[k]!==cfg[k]){cfg[k]=n[k];ch=true}if(ch){ls.set('cfg',cfg);applyCfg()}}
+function setCfg(k,v){cfg[k]=v;ls.set('cfg',{...cfg});if(ready)store.day('settings',{...cfg}).catch(lost);applyCfg()}
+const own=o=>Object.fromEntries(Object.entries(o).filter(([k])=>k in DEF));Object.assign(cfg,own(ls.get('cfg',{})));look1();
+for(const k of['ui','theme','size','pace'])$('s_'+k).onchange=()=>setCfg(k,$('s_'+k).value);for(const k of['listen','say','strict'])$('s_'+k).onchange=()=>setCfg(k,$('s_'+k).checked);
+$('gear').onclick=()=>show('set');$('gdone').onclick=()=>show(back);
+
+/* ---- memoria: database privato, oppure questo browser ---- */
+let profs=[],link=null,conn=0,unsub=[];const made=new Set();
+const plist=()=>[{id:'main',name:''},...profs.filter(p=>p.id!=='main')].map(p=>({...p,name:profs.find(x=>x.id===p.id)?.name||(p.id==='main'?T('Principale'):p.id)}));
+const pname=(id=prof)=>plist().find(p=>p.id===id)?.name||T('Principale');
+function localStore(){
+  link={local:true,add:async p=>{profs=profs.filter(x=>x.id!==p.id).concat(p);ls.set('profs',profs);render();later(3000)},
+    move:async(w,p)=>{ls.set('words',[...ls.get('words',[],p),w],p);later(3000)},
+    wipe:async p=>{for(const k of['words','days','cfg','lang','expl','mode','tkind'])try{localStorage.removeItem(lk(k,p))}catch{}profs=profs.filter(x=>x.id!==p);ls.set('profs',profs);later(1000)}};
+  profs=ls.get('profs',[]);if(prof!=='main'&&!profs.some(p=>p.id===prof)){prof='main';ls.set('profile',prof)}openLocal()}
+function openLocal(){
+  words=ls.get('words',[]).map(w=>{if(!w.kit||w.kit.v===2)return w;const{kit,...x}=w;return{...x,bank:(w.bank||[]).filter(b=>b.own)}});days=ls.get('days',{});ready=true;pullCfg();
+  const w=()=>{try{localStorage.setItem(lk('words'),JSON.stringify(words));localStorage.setItem(lk('days'),JSON.stringify(days))}catch{toast(T('Memoria del dispositivo piena: scarica un backup ed elimina qualche parola.'))}render();later(8000)};
+  store={put:async x=>{words=words.filter(y=>y.id!==x.id).concat(x);w()},del:async id=>{words=words.filter(y=>y.id!==id);w()},day:async(d,v)=>{days={...days,[d]:v};w()}};
+  note('');render();
+}
+function note(t){$('note').textContent=t;$('note').hidden=!t}
+async function boot(){try{navigator.storage?.persist?.()}catch{}localStore()}
+/* cambio di profilo: si chiude tutto ciò che è aperto e si ricarica dal profilo scelto */
+function useProfile(id){
+  if(id===prof||!link)return;conn++;for(const f of unsub)f?.();unsub=[];
+  if(!$('card').hidden)stop();clearForm(true);TX=null;$('txt').value='';$('tdone').textContent='';step(1);impReset();
+  prof=id;ls.set('profile',id);words=[];days={};ready=false;calM=0;note(T('Carico le tue parole…'));
+  Object.assign(cfg,DEF,own(ls.get('cfg',{})));mode=ls.get('mode','mix');applyCfg();$('lang').value=$('tl').value=$('ilang').value=ls.get('lang','en');setEx(ls.get('expl',UI()));$('tkind').value=ls.get('tkind','Serie tv');
+  openLocal()}
+const goal=()=>+days.goal?.v||20,hit=d=>{const v=days[d];return!!v?.n&&v.n>=(d===today()?goal():v.g||goal())};
+const streak=()=>{let d=hit(today())?0:-1,n=0;while(hit(plus(d))){n++;d--}return n};
+function log(k){const d=today(),v={n:0,ok:0,add:0,...days[d],g:goal()};for(const x in k)v[x]+=k[x];store.day(d,v).catch(()=>{})}
+
+/* ---- ripetizione dilazionata, SM-2 semplificato ---- */
+function next(w,g){
+  let {ease=2.5,int=0,reps=0,lapses=0}=w;
+  if(g===0)return{ease:Math.max(1.3,ease-.2),int:1,reps:0,lapses:lapses+1,due:plus(1)};
+  const base=reps===0?1:reps===1?3:int*ease;
+  int=Math.min(365,Math.max(1,Math.round(g===1?(reps<2?1:int*1.2):g===3?(reps===0?3:base*1.3):base)));
+  ease=Math.max(1.3,ease+(g===1?-.15:g===3?.15:0));
+  /* il ritmo sposta solo la data: l'intervallo di base resta quello dell'algoritmo */
+  return{ease,int,reps:reps+1,lapses,due:plus(Math.max(1,Math.round(int*(+cfg.pace||1))))};
+}
+
+/* ---- elementi comuni ---- */
+function toast(t,label,fn){clearTimeout(toastT);const b=$('toast');b.innerHTML='<span></span>'+(label?'<button></button>':'');b.firstChild.textContent=t;if(label){b.lastChild.textContent=label;b.lastChild.onclick=()=>{b.hidden=true;fn()}}b.hidden=false;toastT=setTimeout(()=>b.hidden=true,7000)}
+if(!MODES.some(m=>m[0]===mode))mode='mix';
+let voices=[];const loadV=()=>{try{voices=speechSynthesis.getVoices()}catch{}};loadV();try{speechSynthesis.addEventListener('voiceschanged',()=>{loadV();render()})}catch{}
+const voice=l=>voices.find(v=>v.lang.toLowerCase().replace('_','-').split('-')[0]===(l==='no'?'nb':l));
+const sayBtn=w=>voice(w.lang)?`<button class="plain" data-say="${esc(w.id)}">${T('Ascolta')}</button>`:'';
+function say(w){try{const u=new SpeechSynthesisUtterance(w.term),v=voice(w.lang);u.voice=v;u.lang=v.lang;speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}}
+const srcTxt=w=>[dn(w.lang)+(tlOf(w)===w.lang?'':' → '+dn(tlOf(w))),T(w.kind)+(w.src?': '+w.src:'')].join(', ');
+const dl=w=>w.lang==='xx'?'':` lang="${esc(w.lang)}"`;
+const refs=a=>(Array.isArray(a)?a:[]).filter(x=>/^https:\/\//.test(x?.url)).slice(0,3).map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:inherit">${esc(host(x.url))}</a>`).join(', ');
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{returnT('fonte')}};
+const entry=w=>`<div class="entry">${ico(w.kind)}<p class="w"><b dir="auto"${dl(w)}>${esc(w.term)}</b><span dir="auto">${esc(w.mean)}</span>${w.sent?`<br><i dir="auto"${dl(w)}>${esc(w.sent)}</i>`:''}</p><p class="soft small">${esc(srcTxt(w))}${w.notes?'. '+esc(w.notes.replace(/\.$/,'')):''}. ${T('Ripasso')} ${isDue(w)?T('oggi'):esc(new Date(w.due+'T12:00').toLocaleDateString(UI(),{day:'numeric',month:'long'}))}${refs(w.refs)?'. '+T('Dizionari')+': '+refs(w.refs):''}</p><div class="acts">${sayBtn(w)}<button class="plain" data-edit="${esc(w.id)}">${T('Modifica')}</button><button class="plain" data-del="${esc(w.id)}">${T('Elimina')}</button></div></div>`;
+
+const DEMO='chiave|key|llave|clé|Schlüssel;ponte|bridge|puente|pont|Brücke;pioggia|rain|lluvia|pluie|Regen;coraggio|courage|valor|courage|Mut;viaggio|journey|viaje|voyage|Reise;finestra|window|ventana|fenêtre|Fenster;ridere|to laugh|reír|rire|lachen;dimenticare|to forget|olvidar|oublier|vergessen;lento|slow|lento|lent|langsam;affamato|hungry|hambriento|affamé|hungrig;domani|tomorrow|mañana|demain|morgen;silenzio|silence|silencio|silence|Stille'.split(';').map(x=>x.split('|'));
+function demo(){const a=UIS.indexOf($('lang').value),b=UIS.indexOf($('expl').value);return a<0||b<0||a===b?[]:DEMO.map(d=>[d[a],d[b]])}
+/* ---- viste ---- */
+const TI={today:'Oggi',ex:'Esercizi',voc:'Vocabolario',prog:'Progressi',set:'Impostazioni'};
+let back='today';
+function show(t){if(t!==tab)scrollTo(0,0);if(t==='set'&&tab!=='set')back=tab;tab=t;$('htitle').textContent=T(TI[t]);$('gear').hidden=t==='set';$('gdone').hidden=t!=='set';for(const s of['today','ex','voc','prog','set'])$(s).hidden=s!==t;for(const b of $('nav').children)b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');render()}
+function langSel(id){const e=$(id),v=e.value,ls=[...new Set(words.map(w=>w.lang))].sort((a,b)=>dn(a).localeCompare(dn(b)));e.innerHTML='<option value="">'+T('Tutte')+'</option>'+ls.map(l=>`<option value="${esc(l)}">${esc(dn(l))}</option>`).join('');e.value=ls.includes(v)?v:''}
+const put=(id,h)=>{const e=$(id);if(e._h!==h){e._h=h;e.innerHTML=h}};
+function filtered(){const q=$('find').value.trim().toLowerCase(),l=$('vlang').value,s=$('vsort').value;
+  return words.filter(w=>(!l||w.lang===l)&&(!q||[w.term,w.mean,w.sent,w.src,w.notes].join(' ').toLowerCase().includes(q))).sort((a,b)=>s==='az'?a.term.localeCompare(b.term):s==='due'?a.due.localeCompare(b.due):s==='hard'?b.lapses-a.lapses||a.ease-b.ease:b.at-a.at)}
+function render(){
+  const dt=new Date().toLocaleDateString(UI(),{weekday:'long',day:'numeric',month:'long'});$('hdate').textContent=tab==='today'?dt[0].toUpperCase()+dt.slice(1)+(profs.some(p=>p.id!=='main')?' · '+pname():''):profs.some(p=>p.id!=='main')?pname():'PocketWords';
+  const due=words.filter(isDue).length;
+  for(const i of['save','bulkgo'])$(i).disabled=!ready;
+  if(tab==='today'){
+    $('duen').textContent=ready?due:'–';$('duet').textContent=due===1?T('parola da ripassare'):T('da ripassare oggi');$('go').disabled=!ready||!words.length;
+    const gn=days[today()]?.n||0,gg=goal(),st=streak();$('gnum').textContent=ready?gn:'–';$('gof').textContent=T('di {n}',{n:gg});$('gn').textContent=!ready?'':gn>=gg?T('Obiettivo raggiunto'):gn?T('Continua così'):T('Pronto per oggi?');$('gbar').setAttribute('stroke-dasharray',Math.min(100,gn/gg*100)+' 100');$('gbar').style.opacity=gn?1:0;$('goal').value=gg;$('goal').disabled=!ready;
+    $('gs').textContent=!ready?'':st?(st===1?T('1 giorno di fila'):T('{n} giorni di fila',{n:st}))+(gn<gg?'. '+T('Completa l’obiettivo per continuare la serie.'):''):T('Raggiungi l’obiettivo per iniziare una serie di giorni.');
+    $('dues').textContent=!ready?'':!words.length?T('Salva la prima parola: potrai ripassarla subito.'):due?T('Le parole tornano poco prima che tu le dimentichi.'):T('Per oggi hai finito. Puoi sempre fare allenamento libero.');
+    put('recent',words.length?[...words].sort((a,b)=>b.at-a.at).slice(0,6).map(entry).join(''):'<p class="soft empty">'+T('Qui compariranno le parole che salvi, con la frase e il posto in cui le hai trovate.')+'</p>'+(demo().length?`<div style="padding:0 16px 16px 0"><button id="demo">${T('Prova con 12 parole')}</button></div>`:''));
+  }
+  if(tab==='voc'){langSel('vlang');const f=filtered();$('vtitle').textContent=words.length===1?T('1 parola'):T('{n} parole',{n:words.length});$('csv').disabled=!words.length;
+    put('list',f.length?f.slice(0,shown).map(entry).join(''):`<p class="soft empty">${words.length?T('Nessuna parola corrisponde alla ricerca.'):T('Il vocabolario è vuoto. Aggiungi una parola dalla sezione Oggi.')}</p>`);$('more').hidden=f.length<=shown}
+  if(tab==='ex'&&$('card').hidden){gamesView();langSel('xlang');put('modes',MODES.filter(()=>true).map(m=>`<button data-m="${m[0]}" aria-pressed="${m[0]===mode}">${ico(m[0])}<span><b>${T(m[1])}</b>${T(m[2])}</span></button>`).join(''));countMsg()}
+  if(tab==='prog')progress();
+  if(tab==='set'){$('novoice').hidden=!!voices.length;$('csv2').disabled=!words.length;profView()}
+}
+const pool=()=>{const l=$('xlang').value,s=$('xscope').value;return words.filter(w=>(!l||w.lang===l)&&(s==='all'||(s==='due'?isDue(w):w.lapses>0)))};
+function countMsg(){const n=pool().length;$('start').disabled=!ready||!n;$('xmsg').textContent=n?(n===1?T('1 parola in gioco'):T('{n} parole in gioco',{n})):ready?{due:T('Niente da ripassare oggi: scegli Tutte per continuare ad allenarti.'),all:T('Non hai ancora parole in questa selezione.'),hard:T('Nessuna parola sbagliata finora.')}[$('xscope').value]:''}
+const bars=r=>{const m=Math.max(1,...r.map(x=>x[1]));return r.map(x=>`<div class="hb"><span>${esc(x[0])}</span><i style="width:${x[1]/m*100}%"></i><b>${x[1]}</b></div>`).join('')};
+let calM=0;
+function calendar(){const t=new Date(),m=new Date(t.getFullYear(),t.getMonth()+calM,1),n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate(),nm=m.toLocaleDateString(UI(),{month:'long',year:'numeric'});$('calt').textContent=nm[0].toUpperCase()+nm.slice(1);$('caln').disabled=calM>=0;
+  put('cal',[...Array(7)].map((_,i)=>`<b class="small soft">${new Date(2024,0,i+1).toLocaleDateString(UI(),{weekday:'short'}).replace('.','')}</b>`).join('')+'<i></i>'.repeat((m.getDay()+6)%7)+[...Array(n)].map((_,i)=>{const d=dstr(new Date(m.getFullYear(),m.getMonth(),i+1)),v=+days[d]?.n||0;return`<span class="${hit(d)?'g':v?'s':''}${d===today()?' n':''}" title="${T('{n} esercizi',{n:v})}">${i+1}</span>`}).join(''))}
+$('calp').onclick=()=>{calM--;calendar()};$('caln').onclick=()=>{calM++;calendar()};
+$('goal').onchange=()=>{const v=+$('goal').value,d=today();store.day('goal',{v}).catch(lost);if(days[d])store.day(d,{...days[d],g:v}).catch(()=>{});render()};
+function progress(){
+  const st=streak();calendar();
+  let n=0,ok=0;for(let i=0;i<30;i++){const v=days[plus(-i)];if(v){n+=v.n;ok+=v.ok}}
+  put('nums',[[words.length,T('parole salvate')],[st,st===1?T('giorno di fila con obiettivo raggiunto'):T('giorni di fila con obiettivo raggiunto')],[n,T('risposte in 30 giorni')],[n?Math.round(ok/n*100)+'%':'–',T('giuste in 30 giorni')]].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join(''));
+  put('fore',bars([...Array(7)].map((_,i)=>{const k=plus(i);return[i===0?T('Oggi'):i===1?T('Domani'):new Date(k+'T12:00').toLocaleDateString(UI(),{weekday:'long'}),words.filter(w=>i?w.due===k:w.due<=k).length]})));
+  put('solid',bars([[T('Nuove'),words.filter(w=>!w.reps).length],[T('In corso'),words.filter(w=>w.reps&&w.int<21).length],[T('Consolidate'),words.filter(w=>w.reps&&w.int>=21).length]])+'<p class="small soft">'+T('Una parola è consolidata quando l’intervallo tra due ripassi arriva a 21 giorni. Un errore la riporta tra le nuove.')+'</p>');
+  const c={};words.forEach(w=>c[w.lang]=(c[w.lang]||0)+1);put('bylang',Object.keys(c).length?bars(Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>[dn(x[0]),x[1]])):'<p class="soft">'+T('Ancora nessuna parola.')+'</p>');
+  const h=words.filter(w=>w.lapses).sort((a,b)=>b.lapses-a.lapses).slice(0,6);put('hardest',h.length?h.map(w=>`<p style="padding:6px 0"><b class="w" dir="auto" style="font-size:20px">${esc(w.term)}</b> <span class="soft">${w.lapses===1?T('1 errore'):T('{n} errori',{n:w.lapses})}</span></p>`).join(''):'<p class="soft">'+T('Nessun errore finora.')+'</p>');
+}
+
+/* ---- dizionari: Wiktionary, con MyMemory come riserva ---- */
+const ISO3={en:'eng',es:'spa',fr:'fra',de:'deu',pt:'por',it:'ita',nl:'nld',sv:'swe',no:'nob',da:'dan',fi:'fin',pl:'pol',cs:'ces',ro:'ron',hu:'hun',el:'ell',ru:'rus',uk:'ukr',tr:'tur',ar:'ara',he:'heb',hi:'hin',zh:'cmn',ja:'jpn',ko:'kor',ca:'cat',hr:'hrv',sr:'srp',sl:'slv',sk:'slk',bg:'bul',sq:'sqi',fa:'pes',vi:'vie',th:'tha',id:'ind',la:'lat'};
+const ALT={no:['nb','no','nn'],hr:['sh','hr'],sr:['sh','sr'],zh:['cmn','zh']},ENH={no:'norwegian bokm',hr:'serbo-croatian',sr:'serbo-croatian'};
+const net=async u=>{let r;const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{r=await fetch(u,{signal:c.signal})}catch{throw{code:'net'}}finally{clearTimeout(t)}if(r.status===429)throw{code:'rate_limited'};if(!r.ok)throw{code:'http_'+r.status};return r.json()};
+const wurl=(l,p)=>`https://${l}.wiktionary.org/wiki/${encodeURIComponent(p.replace(/ /g,'_'))}`;
+async function wpage(l,p){const j=await net(`https://${l}.wiktionary.org/w/api.php?action=parse&page=${encodeURIComponent(p)}&prop=text&redirects=1&format=json&formatversion=2&origin=*`);return j.parse?.text?new DOMParser().parseFromString(j.parse.text,'text/html'):null}
+/* la parte di pagina dedicata a una lingua, riconosciuta dal titolo */
+function wsec(d,site,lang){let nm=(site==='en'&&ENH[lang])||'';if(!nm)try{nm=new Intl.DisplayNames(site,{type:'language'}).of(lang).toLowerCase()}catch{return null}
+  const hs=[...d.querySelectorAll('h1,h2')],h=hs.find(x=>x.textContent.toLowerCase().includes(nm));if(!h)return null;const o=d.createElement('div');
+  if(h.closest('section')){o.append(h.closest('section').cloneNode(true));return o}
+  let e=(h.closest('.mw-heading')||h).nextElementSibling;while(e&&!(e.matches(h.tagName)||e.querySelector(h.tagName+','+(h.tagName==='H2'?'h1':'h2'))&&e.matches('.mw-heading'))){o.append(e.cloneNode(true));e=e.nextElementSibling}return o}
+const wtext=e=>{const c=e.cloneNode(true);c.querySelectorAll('ul,ol,dl,style,script,sup,table,.nyms,.h-usage-example,.reference,.maintenance-line').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').replace(/^\s*\[\d+[a-z]?\]\s*/,'').trim()};
+function wsense(s){const ok=x=>x.length>1&&x.length<260;
+  for(const ol of s.querySelectorAll('ol:not(.references)')){if(ol.closest('.mw-references-wrap,li'))continue;const a=[...ol.children].filter(x=>x.tagName==='LI').map(wtext).filter(ok);if(a.length)return{a:a.slice(0,3),el:ol}}
+  let a=[...s.querySelectorAll('dd')].filter(x=>/^\s*\[\d/.test(x.textContent));if(a.length){const n=new Set(),o=[];for(const x of a){const k=/\[(\d+)/.exec(x.textContent)[1];if(n.has(k))break;n.add(k);const t=wtext(x);if(ok(t))o.push(t)}if(o.length)return{a:o.slice(0,3),el:a[0]}}
+  a=[...s.querySelectorAll('dt')].filter(x=>/^\s*\d+/.test(x.textContent)&&x.nextElementSibling?.tagName==='DD').map(x=>wtext(x.nextElementSibling)).filter(ok);return a.length?{a:a.slice(0,3)}:null}
+const POS={noun:'Sostantivo','proper noun':'Sostantivo',verb:'Verbo',adjective:'Aggettivo',adverb:'Avverbio',phrase:'Espressione',interjection:'Espressione',idiom:'Espressione'};
+const wpos=s=>{for(const h of s.querySelectorAll('h3,h4')){const k=POS[h.textContent.replace(/\[.*/,'').replace(/\d+$/,'').trim().toLowerCase()];if(k)return k}return''};
+const wipa=s=>{const x=[...s.querySelectorAll('.IPA')].map(e=>e.textContent.trim()).find(t=>/^[/[].+[/\]]$/.test(t));return x?'IPA '+x.slice(0,60):''};
+function wtrans(root,tl){const q=(ALT[tl]||[tl]).map(l=>`li span[lang="${l}"]`).join(','),o=[];
+  for(const t of root.querySelectorAll('.translations')){const f=t.closest('.NavFrame');if(/to be checked/i.test(f?.querySelector('.NavHead')?.textContent||'')||t.closest('.checktrans'))continue;const x=t.querySelector(q)?.textContent.trim();if(x&&!o.includes(x))o.push(x)}return o.slice(0,3)}
+const hpos=h=>POS[h.textContent.replace(/\[.*/,'').replace(/\d+$/,'').trim().toLowerCase()]||'';
+/* [{pos, x:[traduzioni], n: tabelle}] nell'ordine della voce */
+function wby(root,tl){const q=(ALT[tl]||[tl]).map(l=>`li span[lang="${l}"]`).join(','),o=[];let pos='';const at=p=>o.find(y=>y.pos===p)||o[o.push({pos:p,x:[]})-1];
+  for(const e of root.querySelectorAll('h2,h3,h4,h5,.translations')){if(/^H/.test(e.tagName)){const p=hpos(e);if(p){pos=p;at(p)}continue}
+    if(/to be checked/i.test(e.closest('.NavFrame')?.querySelector('.NavHead')?.textContent||'')||e.closest('.checktrans'))continue;const x=e.querySelector(q)?.textContent.trim();if(x&&!at(pos).x.includes(x))at(pos).x.push(x)}return o}
+const wppl=s=>{for(const e of s.querySelectorAll('.headword-line,p')){const m=/past participle\s+([\p{L}-]+)/u.exec(e.textContent);if(m)return m[1]}return''};
+const trimS=a=>{const o=[];let n=0;for(const x of a){if(o.length&&n+x.length>190)break;o.push(x);n+=x.length}return o.join('; ').slice(0,400)};
+const lcache=new Map();
+/* significato di una parola: {m, note, refs, form, mt} oppure null */
+function lookup(term,lang,ex){const k=[term,lang,ex].join('|');if(!lcache.has(k)){const p=lookup0(term,lang,ex);lcache.set(k,p);p.catch(()=>lcache.delete(k))}return lcache.get(k)}
+/* MyMemory: solo le voci che corrispondono proprio alla parola cercata */
+async function mym(base,lang,tl){const c=l=>l==='zh'?'zh-CN':l==='no'?'nb':l,j=await net(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(base.slice(0,200))}&langpair=${c(lang)}|${c(tl)}`);if(j.quotaFinished||+j.responseStatus!==200)return[];
+  const el=document.createElement('textarea'),low=tl!=='de'&&base===base.toLowerCase(),cl=x=>{el.innerHTML=String(x||'');x=el.value.trim().replace(/[.!]+$/,'').trim();return low&&x!==x.toUpperCase()?x[0]?.toLowerCase()+x.slice(1):x},bad=x=>!x||x.length>60||/MYMEMORY WARNING|INVALID/i.test(x),o=new Map();
+  /* la memoria è scritta da utenti: una voce isolata vale meno di due concordi o del traduttore */
+  for(const m of arr(j.matches)){if(plain(String(m.segment||''))!==plain(base))continue;const mt=/^MT/.test(m['created-by']||'')||/machine/i.test(m.reference||''),x=cl(m.translation);if(bad(x)||!mt&&+m.match<.95)continue;const k=plain(x),v=o.get(k)||{x,p:0};v.p+=mt?2:1;o.set(k,v)}
+  const a=[...o.values()].sort((p,q)=>q.p-p.p),top=a.filter(x=>x.p>1);return(top.length?top:a.slice(0,1)).slice(0,3).map(x=>x.x)}
+const syns=async w=>arr(await net(`https://api.datamuse.com/words?rel_syn=${encodeURIComponent(w)}&max=4`)).map(x=>str(x.word,40)).filter(Boolean).slice(0,3);
+const parts=x=>x.replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/[,;:]/).map(y=>y.replace(/\s+/g,' ').replace(/[.]+$/,'').trim()).filter(y=>y.length>1&&y.length<41);
+/* siti autorevoli che non si possono interrogare: si aprono con un tocco */
+const WR=['enit','iten','enfr','fren','ende','deen','enpt','pten'];
+const RV={en:'english',it:'italian',es:'spanish',fr:'french',de:'german',pt:'portuguese',ru:'russian'};
+function links(t,lang,ex){const e=encodeURIComponent(lang==='en'?t.replace(/^to /i,''):t),o=[],tl=ex==='same'?lang:ex,p=lang+tl;if(RV[lang]&&RV[tl]&&lang!==tl)o.push(['Reverso',`https://context.reverso.net/translation/${RV[lang]}-${RV[tl]}/${e}`]);if(WR.includes(p))o.push(['WordReference',`https://www.wordreference.com/${p}/${e}`]);
+  const m={en:['Cambridge','https://dictionary.cambridge.org/dictionary/english/'],it:['Treccani','https://www.treccani.it/vocabolario/ricerca/'],es:['RAE','https://dle.rae.es/'],fr:['Larousse','https://www.larousse.fr/dictionnaires/francais/'],de:['Duden','https://www.duden.de/suchen/dudenonline/']}[lang];if(m)o.push([m[0],m[1]+e]);return o}
+async function lookup0(term,lang,ex,deep=''){
+  const tl=ex==='same'?lang:ex;if(lang==='xx')return null;let base=lang==='en'?term.replace(/^to /i,''):term,err=null;const tries=[...new Set([base,base.toLowerCase(),lang==='de'?base[0].toUpperCase()+base.slice(1):base])],refs=[],ref=(l,p)=>refs.push({url:wurl(l,p),title:'Wiktionary'});
+  const get=async l=>{for(const p of tries)try{const d=await wpage(l,p),s=d&&wsec(d,l,lang);if(s)return{d,s,p}}catch(e){err=e;return null}return null};
+  const[en,own,C,sy]=await Promise.all([get('en'),tl!=='en'?get(tl):null,tl!==lang?mym(base,lang,tl).catch(e=>{err=e;return[]}):[],lang==='en'&&!/\s/.test(base)?syns(base).catch(()=>[]):[]]);
+  let note='',form='',A=[],B=[],by=[],vf=[];const add=s=>{const p=by.length?[...new Set(by.map(x=>x.pos))].filter(p=>p&&(!deep||p===deep)):[wpos(s)].filter(Boolean);note=[p.map(x=>T(x)).join(', '),wipa(s)].filter(Boolean).join('. ')},first=en&&wsense(en.s);
+  if(en){by=wby(en.s,tl);
+    if(lang==='en'&&tl!=='en'){const sub=[...en.s.querySelectorAll('a')].find(a=>/\/translations(#|$)/.test(a.getAttribute('href')||''));
+      if(sub)try{const d=await wpage('en',en.p+'/translations');if(d)for(const g of wby(d,tl)){const o=by.find(y=>y.pos===g.pos);if(o)o.x=[...new Set([...g.x,...o.x])];else by.push(g)}}catch{}
+      /* una categoria per volta, così un verbo non resta nascosto dietro al nome */
+      const g=by.filter(y=>y.x.length&&(!deep||y.pos===deep));A=g.flatMap(y=>y.x.slice(0,4));
+      /* verbo inglese senza traduzione: si prova col participio, spesso usato come aggettivo */
+      if(!deep&&by.some(y=>y.pos==='Verbo'&&!y.x.length)){const pp=wppl(en.s);if(pp&&pp!==base)try{vf=(await mym(pp,lang,tl)).slice(0,1).map(x=>`${x} (${pp})`)}catch{}}}
+    else if(tl==='en'&&first)B=first.a;
+    add(en.s);if(A.length||B.length)ref('en',en.p);
+    const li=first?.el?.querySelector(':scope>li'),f=li?.querySelector('.form-of-definition-link .mention,.form-of-definition-link a,.form-of-definition-link');
+    if(f){form=f.textContent.replace(/\s*\(.*/,'').trim();
+      if(!A.length&&!B.length&&form&&norm(form)!==norm(base)&&!deep){let h=first.el;while(h&&!/^H\d/.test(h.tagName)&&!h.matches('.mw-heading'))h=h.previousElementSibling;const p=h?hpos(h.matches('.mw-heading')?h.querySelector('h2,h3,h4,h5')||h:h):'';
+        const q=await lookup0(form,lang,ex,p||'-');
+        /* il senso della forma cercata viene prima di quello della parola base */
+        if(C.length&&(!q||q.mt||p&&!q.ok))return{m:C[0],note:[note,sy.length&&T('Sinonimi')+': '+sy.join(', ')].filter(Boolean).join('. '),form,refs:[],mt:true,n:1,alts:[...C.slice(1),...(q?.ok?q.m.split('; '):[])].slice(0,6),pos:{}};
+        if(q)return{...q,form,alts:[...C.filter(x=>!q.m.includes(x)),...q.alts].slice(0,6)}}}}
+  if(own){const x=wsense(own.s);if(x){B=x.a;ref(tl,own.p)}if(!note)add(own.s)}
+  /* quante fonti indipendenti riportano lo stesso significato */
+  const pl=a=>new Set(a.map(plain)),sa=pl(A),sb=pl(B.flatMap(parts)),sc=pl(C),conf=x=>{const k=plain(x);return sa.has(k)+sb.has(k)+sc.has(k)},byC=a=>a.map((x,i)=>[x,conf(x),i]).sort((p,q)=>q[1]-p[1]||p[2]-q[2]).map(x=>x[0]);
+  const top=by.filter(y=>y.x.length&&(!deep||y.pos===deep)).map(y=>byC(y.x)),pick=top.length>1?top.flatMap((x,i)=>x.slice(0,i?1:2)):(top[0]||[]).slice(0,3);A=byC(A);const main=A.length?[...pick.slice(0,4),...vf]:B.length?B:C.slice(0,1),mt=!A.length&&!B.length;
+  if(!main.length){if(err)throw err;return null}
+  const pm=main.flatMap(x=>[x,...parts(x)]),used=pl(pm),alts=[];for(const x of[...vf,...byC([...A,...C,...B.flatMap(parts)])])if(!used.has(plain(x))){used.add(plain(x));alts.push(x)}
+  if(mt&&first&&tl!=='en')note=[note,'En: '+first.a[0].slice(0,120)].filter(Boolean).join('. ');if(sy.length)note=[note,T('Sinonimi')+': '+sy.join(', ')].filter(Boolean).join('. ');
+  return{m:trimS(main),note,form,refs,mt,n:Math.max(...pm.map(conf)),alts:alts.slice(0,6),ok:A.length>0,pos:Object.fromEntries([...by.flatMap(y=>y.x.map(x=>[plain(x),y.pos])),...vf.map(x=>[plain(x),'Verbo'])]),all:by.map(y=>y.pos).filter(Boolean)}}
+
+/* ---- aggiunta e modifica ---- */
+const keep=(id,h)=>{const e=$(id),v=e.value;e.innerHTML=h;if(v)e.value=v};
+function menus(){
+  const all=Object.keys(LANGS).sort((a,b)=>(a==='xx')-(b==='xx')||dn(a).localeCompare(dn(b))),o=l=>`<option value="${l}">${esc(dn(l))}</option>`;
+  for(const i of['lang','tl','ilang'])keep(i,all.map(o).join(''));
+  const to=all.filter(x=>!['xx','la'].includes(x)).sort((a,b)=>(b===UI())-(a===UI())).map(o).join('')+`<option value="same">${T('Solo definizione')}</option>`;for(const i of['expl','texp','itl'])keep(i,to);
+  keep('tkind',KINDS.map(k=>`<option value="${k}">${T(k)}</option>`).join(''));KINDS.forEach((k,i)=>{const e=$('k'+i);if(e)e.nextSibling.textContent=T(k)});
+  keep('goal',[10,20,30,50].map(n=>`<option value="${n}">${T('{n} esercizi',{n})}</option>`).join(''))}
+menus();$('lang').value=ls.get('lang',UI()==='en'?'es':'en');
+const setEx=v=>{$('expl').value=$('texp').value=$('itl').value=v};setEx(ls.get('expl',UI()));
+$('kinds').insertAdjacentHTML('beforeend',KINDS.map((k,i)=>`<label><input type="radio" name="kind" id="k${i}" value="${k}"${i?'':' checked'}><span>${T(k)}</span></label>`).join(''));
+const kind=()=>document.querySelector('[name=kind]:checked').value,setKind=k=>{$('k'+Math.max(0,KINDS.indexOf(k))).checked=true};
+function clearForm(all){if(edit)setEx(ls.get('expl',UI()));job=null;auto={};$('aimsg').textContent='';altsView();for(const i of['term','sent','mean','notes'])$(i).value='';if(all)$('src').value='';edit=null;dupOk='';$('cancel').hidden=true;$('mvrow').hidden=true;$('save').textContent=T('Salva parola');$('ftitle').textContent=T('Che parola hai incontrato?')}
+let job=null,auto={},lookT;
+const fresh=o=>({sent:'',notes:'',src:'',kind:'Altro',...o,id:crypto.randomUUID(),at:Date.now(),ease:2.5,int:0,reps:0,lapses:0,due:today()});
+$('form').onsubmit=async e=>{e.preventDefault();if(!ready)return;
+  const o={term:$('term').value.trim(),lang:$('lang').value,mean:$('mean').value.trim(),sent:$('sent').value.trim(),kind:kind(),src:$('src').value.trim(),notes:$('notes').value.trim(),tl:$('expl').value},to=edit&&$('mv').value;
+  if(!o.term||!o.mean){$('msg').textContent=T('Servono la parola e il significato.');return}
+  const old=edit&&byId(edit),key=o.lang+o.term.toLowerCase();
+  if(!old&&dupOk!==key&&words.some(w=>w.lang+w.term.toLowerCase()===key)){dupOk=key;$('msg').textContent=T('L’hai già salvata. Premi di nuovo per aggiungerla con un altro significato.');return}
+  $('save').disabled=true;
+  const j=job?.term===o.term&&job.lang===o.lang?job:null,rec=old?{...old,...o}:fresh(o);if(j?.refs&&o.mean===auto.mean)rec.refs=j.refs;else if(old&&(old.term!==o.term||old.lang!==o.lang||old.mean!==o.mean))delete rec.refs;if(old&&(old.term!==o.term||old.lang!==o.lang||tlOf(old)!==tlOf(o)))delete rec.bank;if(old&&(old.term!==o.term||old.lang!==o.lang||old.mean!==o.mean||tlOf(old)!==tlOf(o))){delete rec.kit}
+  if(old&&to&&to!==prof&&plist().some(p=>p.id===to)){try{await link.move(rec,to);await store.del(rec.id);clearForm(true);$('msg').textContent=T('«{w}» spostata in {p}.',{w:rec.term,p:pname(to)})}catch(x){lost(x)}$('save').disabled=!ready;return}
+  try{await store.put(rec);if(j)j.saved=rec.id;if(!old)log({add:1});if(!rec.kit)setTimeout(()=>prep(rec.id).catch(()=>{}),300);clearForm(false);$('msg').textContent=old?T('Modifica salvata.'):T('«{w}» è nel vocabolario.',{w:o.term});$('term').focus()}catch(x){lost(x)}
+  $('save').disabled=!ready};
+$('cancel').onclick=()=>{clearForm(true);$('msg').textContent=''};
+$('lang').onchange=()=>{ls.set('lang',$('lang').value);soon(100);render()};$('expl').onchange=()=>{ls.set('expl',$('expl').value);setEx($('expl').value);soon(100);render()};$('texp').onchange=()=>{ls.set('expl',$('texp').value);setEx($('texp').value)};
+$('term').oninput=()=>{$('msg').textContent='';soon(1100)};$('term').onchange=()=>soon(50);$('sent').onchange=()=>{if($('sent').value.trim()&&auto.sent!==$('sent').value)soon(50,true)};
+$('bulkgo').onclick=async()=>{const rows=$('bulk').value.split('\n').map(r=>r.match(/^\s*(.+?)\s*(?:=|\t|;)\s*(.+?)\s*$/)),good=rows.filter(Boolean).slice(0,300);
+  if(!good.length){$('bulkmsg').textContent=T('Nessuna riga nel formato parola = significato.');return}
+  $('bulkgo').disabled=true;let n=0,skip=0;const lang=$('lang').value,seen=new Set(words.filter(w=>w.lang===lang).map(w=>w.term.toLowerCase()));
+  try{for(const m of good){const t=m[1].slice(0,120);if(seen.has(t.toLowerCase())){skip++;continue}seen.add(t.toLowerCase());await store.put(fresh({term:t,mean:m[2].slice(0,400),lang,tl:$('expl').value}));n++}$('bulk').value=''}catch(x){lost(x)}
+  if(n)log({add:n});$('bulkmsg').textContent=T('Aggiunte: {n}. Già presenti: {k}.',{n,k:skip});$('bulkgo').disabled=!ready};
+const mine=i=>$(i).value.trim()&&$(i).value!==auto[i];
+function fill(j,r,final){
+  const v={mean:r?.significato,sent:r?.frase,notes:r?.note};
+  if(j.saved){const w=byId(j.saved);if(!w)return;const n={...w};for(const i in v)if(typeof v[i]==='string'&&v[i]&&(!w[i]||w[i]===j.gave?.[i]))n[i]=v[i].slice(0,400);if(j.refs&&n.mean===v.mean)n.refs=j.refs;store.put(n).catch(()=>{});return}
+  if(job!==j)return;
+  for(const i in v)if(typeof v[i]==='string'&&v[i]&&!mine(i)){$(i).value=auto[i]=v[i].slice(0,400)}
+  j.gave={...auto};
+}
+function soon(ms,force){clearTimeout(lookT);lookT=setTimeout(()=>look(force),ms)}
+function altsView(a=[],l=[]){$('alts').innerHTML=(a.length?`<p class="small soft">${T('Altri significati: tocca per aggiungerli')}</p><div class="alt">${a.map(x=>`<button type="button" data-alt="${esc(x)}" dir="auto">+ ${esc(x)}</button>`).join('')}</div>`:'')+(l.length?`<p class="small soft">${T('Controlla su')}: ${l.map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a>`).join(', ')}</p>`:'')}
+$('alts').onclick=e=>{const b=e.target.closest('[data-alt]');if(!b)return;const m=$('mean'),keep=!mine('mean');m.value=(m.value.trim()?m.value.trim()+'; ':'')+b.dataset.alt;if(keep)auto.mean=m.value;b.remove()};
+async function look(force){
+  const t=$('term').value.trim(),lang=$('lang').value,ex=$('expl').value;
+  if(!t||(t.length<2&&!['zh','ja','ko'].includes(lang))){if(!t){for(const i in auto)if($(i).value===auto[i])$(i).value='';auto={};job=null;$('aimsg').textContent='';altsView()}return}
+  const key=[t,lang,ex].join('|');if(!force&&(job?.key===key||edit&&byId(edit)?.term===t&&byId(edit)?.lang===lang&&(byId(edit)?.tl||'it')===ex&&byId(edit)?.mean===$('mean').value))return;
+  if(force)lcache.delete(key);for(const i in auto)if($(i).value===auto[i])$(i).value='';auto={};
+  const j=job={key,term:t,lang},msg=(m,h)=>{if(job===j){if(mine('mean')&&!/…$/.test(m)){m=T('Ho lasciato il significato scritto da te. Svuota il campo e cerca di nuovo per sostituirlo.');h=false}if(h)$('aimsg').innerHTML=m;else $('aimsg').textContent=m}};
+  altsView();msg(T('Cerco nei dizionari…'));
+  try{const r=await lookup(t,lang,ex);if(!r){msg(T('Significato non trovato nei dizionari. Scrivilo tu.'));if(job===j)altsView([],links(t,lang,ex));return}
+    if(r.refs.length)j.refs=r.refs;const fm=r.form?T('Forma di «{w}».',{w:r.form}):'';fill(j,{significato:r.m,note:[fm,r.note].filter(Boolean).join(' ')});
+    msg((r.mt?T('Traduzione automatica, da controllare')+' (MyMemory).':T('Dai dizionari')+': '+refs(r.refs)+'.'+(r.n>1?' <b>'+T('Confermato da {n} fonti',{n:r.n})+'.</b>':''))+(fm?' '+esc(fm):''),true);if(job===j&&!mine('mean'))altsView(r.alts,links(r.form||t,lang,ex));else if(job===j)altsView([],links(r.form||t,lang,ex))}
+  catch(e){lcache.delete(key);msg(T('Dizionari non raggiungibili. Controlla la connessione o scrivi tu il significato.'))}
+}
+$('ai').onclick=()=>look(true);
+/* ---- parole da un testo o da una foto ---- */
+$('ilang').value=$('tl').value=$('lang').value;$('tkind').value=ls.get('tkind','Serie tv');
+let TX=null;const step=n=>{for(const i of[1,2,3])$('t'+i).hidden=i!==n};
+function clean(t){const srt=/\d{1,2}:\d\d(:\d\d)?[.,]\d{2,3}\s*-->/.test(t);t=t.replace(/\r/g,'').replace(/<\/?[a-z][^>\n]*>|\{\\[^}\n]*\}/gi,'').replace(/^WEBVTT.*$/m,'');
+  if(srt)t=t.split(/\n\s*\n/).map(b=>b.split('\n').filter((l,i)=>!/-->/.test(l)&&!(i<2&&/^\s*\d+\s*$/.test(l))).join(' ').trim()).filter(Boolean).join(' ').replace(/([.!?…]["”»]?)\s+/g,'$1\n');
+  return t.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim()}
+function split(t,l){const loc=l==='xx'?undefined:l,out=[];let S1,W1;
+  try{S1=[...new Intl.Segmenter(loc,{granularity:'sentence'}).segment(t)].map(x=>x.segment);W1=x=>[...new Intl.Segmenter(loc,{granularity:'word'}).segment(x)].map(y=>[y.segment,y.isWordLike])}
+  catch{S1=t.match(/[^.!?…\n]+[.!?…\n]*\s*/g)||[t];W1=x=>x.split(/([\p{L}\p{M}\p{N}'’-]+)/u).filter(Boolean).map(y=>[y,/[\p{L}\p{N}]/u.test(y)])}
+  S1.forEach((f,s)=>{let p=0;for(const[x,w]of W1(f)){out.push({x,w:w&&/\p{L}/u.test(x),s,p});p+=x.length}});return{sents:S1,tk:out}}
+$('tgo').onclick=()=>{let t=clean($('txt').value);if(!t){$('tmsg').textContent=T('Incolla prima un testo.');return}const cutT=t.length>8000;t=t.slice(0,8000);ls.set('tkind',$('tkind').value);
+  const l=$('tl').value;TX={...split(t,l),lang:l,g:[]};$('tmsg').textContent='';$('tdone').textContent='';
+  $('thelp').textContent=(cutT?T('Il testo era lungo: vedi i primi 8000 caratteri.')+' ':'')+T('Tocca le parole che non conosci. Per un’espressione, tocca parole vicine e poi uniscile.');
+  $('read').lang=l==='xx'?'':l;$('read').innerHTML=TX.tk.map((k,i)=>k.w?`<span data-w="${i}" role="button" tabindex="0" aria-pressed="false">${esc(k.x)}</span>`:esc(k.x)).join('');step(2);paintSel()};
+const gtxt=g=>TX.tk.slice(g[0],g[1]+1).map(k=>k.x).join('');
+const joinable=(a,b)=>b&&TX.tk[a[1]].s===TX.tk[b[0]].s&&!TX.tk.slice(a[1]+1,b[0]).some(k=>k.w||/[.,;:!?]/.test(k.x));
+function paintSel(){TX.g.sort((a,b)=>a[0]-b[0]);const on=new Set(TX.g.flatMap(g=>{const o=[];for(let i=g[0];i<=g[1];i++)o.push(i);return o}));for(const e of $('read').querySelectorAll('[data-w]'))e.setAttribute('aria-pressed',on.has(+e.dataset.w));
+  $('sel').innerHTML=TX.g.map((g,i)=>`<button data-rm="${i}" aria-label="${T('Togli')} ${esc(gtxt(g))}">${esc(gtxt(g))} ×</button>${joinable(g,TX.g[i+1])?`<button class="plain" data-jn="${i}">${T('Unisci')}</button>`:''}`).join('');const n=TX.g.length;$('tdo').disabled=!n;$('tmsg2').textContent=n>=15?T('Massimo 15 per volta.'):''}
+$('read').onclick=e=>{const b=e.target.closest('[data-w]');if(!b||TX.busy)return;const i=+b.dataset.w,k=TX.g.findIndex(g=>i>=g[0]&&i<=g[1]);if(k>=0)TX.g.splice(k,1);else if(TX.g.length<15)TX.g.push([i,i]);paintSel()};
+$('read').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.w){e.preventDefault();e.target.click()}};
+$('sel').onclick=e=>{const b=e.target.closest('button');if(!b||TX.busy)return;if(b.dataset.rm)TX.g.splice(+b.dataset.rm,1);else{const i=+b.dataset.jn;TX.g.splice(i,2,[TX.g[i][0],TX.g[i+1][1]])}paintSel()};
+$('tback').onclick=()=>step(1);$('tback2').onclick=()=>step(2);
+$('tdo').onclick=async()=>{const x=TX;if(x.busy)return;x.busy=true;$('tdo').disabled=true;const ex=x.ex=$('expl').value;x.rows=[];let n=0;
+  for(const g of x.g){n++;if(TX!==x)return;$('tmsg2').textContent=T('Cerco i significati: {n} di {k}…',{n,k:x.g.length});const form=gtxt(g),sent=x.sents[x.tk[g[0]].s].trim().replace(/\s*\n\s*/g,' ').slice(0,500);let r=null;try{r=await lookup(form,x.lang,ex)}catch{}
+    x.rows.push({form,sent,term:r?.form||(x.lang==='de'?form:form===form.toUpperCase()?form:form[0].toLowerCase()+form.slice(1)),mean:r?.m||'',notes:r?.note||'',refs:r?.refs,m0:r?.m,bank:sent.length<200&&sent.split(form).length===2?{f:sent,a:form,t:'',u:0,own:1}:null})}
+  if(TX!==x)return;paintRev();step(3);$('tmsg2').textContent='';x.busy=false;$('tdo').disabled=!x.g.length};
+const dupe=(t,l)=>words.some(w=>w.lang===l&&norm(w.term)===norm(t));
+function paintRev(){$('rev').innerHTML=TX.rows.map((o,i)=>`<div class="rev"><label>${T('Parola')}<input id="rt${i}" data-r="${i}" data-f="term" dir="auto" value="${esc(o.term)}"></label><label>${T('Significato')}<input id="rm${i}" data-r="${i}" data-f="mean" dir="auto" value="${esc(o.mean)}"></label><button class="plain" data-rx="${i}">${T('Togli')}</button><p class="w" dir="auto"><i>${esc(o.sent)}</i></p>${dupe(o.term,TX.lang)?'<p class="small bad">'+T('È già nel vocabolario: non verrà aggiunta di nuovo.')+'</p>':''}</div>`).join('');$('tsave').disabled=!TX.rows.length;$('tsave').textContent=TX.rows.length===1?T('Salva 1 parola'):T('Salva {n} parole',{n:TX.rows.length})}
+$('rev').oninput=e=>{const d=e.target.dataset;if(d.f)TX.rows[d.r][d.f]=e.target.value};$('rev').onclick=e=>{const b=e.target.closest('[data-rx]');if(b){TX.rows.splice(+b.dataset.rx,1);paintRev()}};
+$('tsave').onclick=async()=>{if(!ready)return;const x=TX;if(x.rows.some(o=>!o.term.trim()||!o.mean.trim())){$('tmsg3').textContent=T('Completa parola e significato in ogni riga, oppure togli la riga.');return}
+  $('tsave').disabled=true;const ids=[];let skip=0;const kind=$('tkind').value,src=$('tsrc').value.trim();
+  try{while(x.rows.length){const o=x.rows[0],t=o.term.trim();if(dupe(t,x.lang)){skip++;x.rows.shift();continue}const w=fresh({term:t,mean:o.mean.trim(),notes:o.notes,sent:o.sent,lang:x.lang,tl:x.ex,kind,src,...(o.refs?.length&&o.mean===o.m0?{refs:o.refs}:{}),...(o.bank?{bank:[o.bank]}:{})});await store.put(w);ids.push(w.id);x.rows.shift()}}catch(e){lost(e);paintRev();if(ids.length)log({add:ids.length});return}
+  if(ids.length)log({add:ids.length});$('txt').value='';$('tmsg3').textContent='';TX=null;step(1);const m=(ids.length===1?T('Salvata 1 parola'):T('Salvate {n} parole',{n:ids.length}))+'.'+(skip?' '+T('Già presenti: {k}.',{k:skip}):'');$('tdone').textContent=m};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(b.id==='demo'){const l=$('lang').value,tl=$('expl').value,L=demo();(async()=>{for(const[p,m]of L)await store.put(fresh({term:p,mean:m,lang:l,tl}))})()}
+  if(d.t)show(d.t);
+  if(d.say){const w=byId(d.say);w&&say(w)}
+  if(d.edit){const w=byId(d.edit);if(!w)return;edit=w.id;show('today');$('term').value=w.term;$('lang').value=w.lang;setEx(w.tl||'it');$('mean').value=w.mean;$('sent').value=w.sent;$('src').value=w.src;$('notes').value=w.notes;setKind(w.kind);$('ftitle').textContent=T('Modifica la parola');$('save').textContent=T('Salva modifica');$('cancel').hidden=false;$('mv').innerHTML=plist().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('mv').value=prof;$('mvrow').hidden=plist().length<2;$('msg').textContent='';scrollTo(0,0);$('term').focus()}
+  if(d.del){const w=byId(d.del);if(!w||!ready)return;store.del(w.id).then(()=>{if(edit===w.id)clearForm(true);toast(T('«{w}» eliminata.',{w:w.term}),T('Annulla'),()=>store.put(w).catch(lost))}).catch(lost)}
+  if(d.m){mode=d.m;ls.set('mode',mode);render()}});
+$('find').oninput=$('vlang').onchange=$('vsort').onchange=()=>{shown=100;render()};$('more').onclick=()=>{shown+=100;render()};
+$('xlang').onchange=$('xscope').onchange=countMsg;
+$('csv2').onclick=()=>$('csv').onclick('file',words);
+$('csv').onclick=async(how,all)=>{const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"',t=[[T('Parola'),T('Lingua'),T('Tradotta in'),T('Significato'),T('Frase'),T('Contesto'),T('Titolo'),T('Note'),T('Prossimo ripasso'),'SRS'],...(all||filtered()).map(w=>[w.term,dn(w.lang),dn(tlOf(w)),w.mean,w.sent,T(w.kind),w.src,w.notes,w.due,[w.ease,w.int,w.reps,w.lapses].join('/')])].map(r=>r.map(q).join(',')).join('\n');if(how==='file'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}));a.download='pocketwords-'+today()+'.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return}
+  try{await navigator.clipboard.writeText(t);toast(T('Copiato. Incollalo in un file .csv o in un foglio di calcolo.'))}catch{toast(T('Il browser ha bloccato la copia.'))}};
+
+/* ---- giochi ---- */
+let GT=0,GI=0;
+const GAMES=[['speed','#d93a2b','Sfida 60 secondi','Vero o falso, contro il tempo','<circle cx="12" cy="13.500" r="7.500"/><path d="M12 9.500v4l2.500 2M9.500 2.500h5M12 2.500V6"/>'],['mem','#7a35cf','Memory','Trova parole e significati','<rect x="3" y="4" width="8" height="11" rx="2"/><rect x="13" y="9" width="8" height="11" rx="2"/><path d="M6 9.500l1.200 1.200L9 8.500M16.500 14.500h1"/>'],['hide','#0f7f86','Parola nascosta','Scoprila lettera per lettera','<circle cx="10.500" cy="10.500" r="7"/><path d="m16 16 5 5M8 13l2.500-6 2.500 6M9 11h3"/>']];
+const rec=k=>days.records?.[k],setRec=(k,v,low)=>{const o=rec(k);if(o!=null&&(low?v>=o:v<=o))return false;store.day('records',{...days.records,[k]:v}).catch(()=>{});return true};
+function gamesView(){put('games',GAMES.map(g=>`<button data-g="${g[0]}" style="background:${g[1]}"${ready&&words.length?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true">${g[4]}</svg><b>${T(g[2])}</b>${T(g[3])}${rec(g[0])!=null?`<small>${T('Record: {n}',{n:rec(g[0])})}</small>`:''}</button>`).join(''))}
+/* un gioco usa una sola coppia di lingue: quella filtrata, o la più numerosa */
+function gw(){const l=$('xlang').value,ws=words.filter(w=>!l||w.lang===l),k=w=>w.lang+'|'+tlOf(w),c={};for(const w of ws)c[k(w)]=(c[k(w)]||0)+1;const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return shuffle(ws.filter(w=>k(w)===top))}
+function bag(ws){const a=new Set(),b=new Set(),o=[];const add=x=>{if(!x.p||!x.m||a.has(norm(x.p))||b.has(norm(x.m)))return;a.add(norm(x.p));b.add(norm(x.m));o.push(x)};
+  for(const w of ws)add({p:w.term,m:sm(w),lang:w.lang,no:w.kit?.no,own:1});for(const w of ws)for(const x of w.kit?.w||[])add({...x,lang:w.lang});return o}
+const gh=(mid,right='')=>`<div class="row"><button class="plain" id="quit">${T('Termina')}</button><div style="flex:1;min-width:0">${mid}</div><b id="run">${right}</b></div>`;
+function gset(h){$('card').innerHTML=h;$('quit').onclick=stop;scrollTo(0,0)}
+const gwait=t=>gset(gh('')+`<p class="ttl" role="status">${T(t)}</p>`);
+function gfail(t,again){gset(gh('')+`<p class="ttl">${esc(t)}</p><p class="row">${again?`<button class="main" id="re">${T('Riprova')}</button>`:''}<button id="gb">${T('Tutti i giochi')}</button></p>`);$('gb').onclick=stop;if(again)$('re').onclick=again}
+function gend(title,sub,again,extra=''){clearInterval(GI);gset(gh('')+`<h2 class="ttl" style="font-size:36px" role="status">${title}</h2><p style="margin-bottom:18px">${sub}</p>${extra}<p class="row" style="margin-top:22px"><button class="main" id="re">${T('Gioca ancora')}</button><button style="min-height:52px" id="gb">${T('Tutti i giochi')}</button></p>`);$('re').onclick=again;$('gb').onclick=stop;$('re').focus({preventScroll:true})}
+const glist=a=>a.length?`<p class="soft">${T('Da rivedere:')}</p>`+a.map(x=>`<p class="w" style="font-size:20px;padding:5px 0"><b dir="auto">${esc(x.p)}</b> <span dir="auto">${esc(x.m)}</span></p>`).join(''):'';
+async function gbag(min){const b=bag(gw());if(b.length<min){gfail(T('Servono più parole per questo gioco. Aggiungine qualcuna dalla sezione Oggi.'));return null}return b}
+let GK='';
+function play(k){if(!ready||!words.length)return;GK=k;S=null;GT++;clearInterval(GI);$('setup').hidden=true;$('card').hidden=false;({speed,mem,hide})[k]()}
+$('games').onclick=e=>{const b=e.target.closest('[data-g]');if(b)play(b.dataset.g)};
+
+async function speed(){const b=await gbag(4);if(!b)return;const t=GT;let end=Date.now()+60000,pts=0,n=0,ok=0,run=0,best=0,cur=null,last='',lock=false;const miss=new Map();
+  gset(gh('<div class="bar"><i id="tb" style="width:100%;transition:none"></i></div>',T('{n} punti',{n:0}))+`<p class="ttl" style="margin-bottom:0">${T('Vuol dire questo?')}</p><div class="vf" id="vf"><p class="q" id="vw" dir="auto"></p><p class="m" id="vm" dir="auto"></p></div><div class="duo"><button data-v="0">${T('Falso')}</button><button data-v="1">${T('Vero')}</button></div>`);
+  const nx=()=>{lock=false;const own=b.filter(x=>x.own&&x.p!==last),any=b.filter(x=>x.p!==last),p=Math.random()<.65&&own.length?own:any,x=p[Math.floor(Math.random()*p.length)],yes=Math.random()<.5;last=x.p;const w=shuffle([...b.filter(y=>y!==x).map(y=>y.m),...(x.no||[])])[0];cur={x,yes};$('vf').className='vf';$('vw').textContent=x.p;$('vw').lang=x.lang==='xx'?'':x.lang;$('vm').textContent=yes?x.m:w};
+  const go=v=>{if(lock||t!==GT)return;lock=true;n++;const g=v===cur.yes;if(g){ok++;run++;best=Math.max(best,run);pts+=run>=10?3:run>=5?2:1}else{run=0;miss.set(cur.x.p,cur.x)}$('run').textContent=T('{n} punti',{n:pts});$('vf').className='vf '+(g?'ok':'ko');if(!g)$('vm').textContent=cur.x.m;setTimeout(()=>{if(t===GT&&$('vf'))nx()},g?180:900)};
+  $('card').querySelector('.duo').onclick=e=>{const x=e.target.closest('[data-v]');if(x)go(x.dataset.v==='1')};gkey=k=>{if(k==='ArrowLeft')go(false);if(k==='ArrowRight')go(true)};nx();
+  GI=setInterval(()=>{if(t!==GT)return clearInterval(GI);const l=end-Date.now();$('tb').style.width=Math.max(0,l/600)+'%';if(l<=0){GT++;gkey=null;const nr=pts>0&&setRec('speed',pts);if(n)log({n:Math.min(10,n),ok:Math.round(Math.min(10,n)*ok/n)});gend(T('{n} punti',{n:pts}),(nr?`<b>${T('Nuovo record!')}</b> `:T('Tempo scaduto')+'. ')+T('{n} giuste su {k}. Serie migliore: {b}.',{n:ok,k:n,b:best}),()=>play('speed'),glist([...miss.values()].slice(0,6)))}},100)}
+let gkey=null;addEventListener('keydown',e=>{if(gkey&&!$('card').hidden&&$('vf'))gkey(e.key)});
+
+async function mem(){const b=await gbag(4);if(!b)return;const t=GT,ps=[...b.filter(x=>x.own),...shuffle(b.filter(x=>!x.own))].slice(0,6),cs=shuffle(ps.flatMap((x,i)=>[{i,t:x.p,l:x.lang},{i,t:x.m}]));let open=[],mv=0,left=ps.length,busy=false;
+  gset(gh(`<b>${T('Memory')}</b>`,T('{n} mosse',{n:0}))+`<div class="mem" id="mem">${cs.map((c,k)=>`<button class="dn" data-k="${k}"></button>`).join('')}</div>`);
+  const E=$('mem').children,dn=k=>{E[k].className='dn';E[k].removeAttribute('lang');E[k].ariaLabel=T('Carta coperta')+' '+(k+1);E[k].innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 17.500h.01"/></svg>'};cs.forEach((_,k)=>dn(k));
+  $('mem').onclick=e=>{const x=e.target.closest('[data-k]');if(!x||busy||t!==GT)return;const k=+x.dataset.k;if(open.includes(k)||!x.classList.contains('dn'))return;x.className='';x.removeAttribute('aria-label');x.textContent=cs[k].t;if(cs[k].l&&cs[k].l!=='xx')x.lang=cs[k].l;open.push(k);if(open.length<2)return;
+    mv++;$('run').textContent=T('{n} mosse',{n:mv});const[a,c]=open;open=[];if(cs[a].i===cs[c].i){E[a].className=E[c].className='r';if(!--left){const nr=ps.length===6&&setRec('mem',mv,true);log({n:ps.length,ok:ps.length});setTimeout(()=>{if(t===GT)gend(T('Finito in {n} mosse',{n:mv}),nr?`<b>${T('Nuovo record!')}</b>`:rec('mem')!=null?T('Record: {n}',{n:rec('mem')}):'',()=>play('mem'))},700)}}
+    else{busy=true;E[a].className=E[c].className='x';setTimeout(()=>{if(t!==GT)return;dn(a);dn(c);busy=false},1100)}}}
+
+async function hide(){const all=await gbag(1);if(!all)return;const L=x=>[...x.toLowerCase().normalize('NFC')],isL=c=>/[\p{L}\p{N}]/u.test(c),b=all.filter(x=>new Set(L(x.p).filter(isL)).size>1);if(!b.length)return gfail(T('Servono più parole per questo gioco. Aggiungine qualcuna dalla sezione Oggi.'));
+  const t=GT;let run=0,last='';const round=()=>{const own=b.filter(x=>x.own&&x.p!==last),any=b.filter(x=>x.p!==last),p=Math.random()<.7&&own.length?own:any.length?any:b,x=p[Math.floor(Math.random()*p.length)];last=x.p;const ch=L(x.p),need=new Set(ch.filter(isL)),got=new Set();let tries=6;
+    const latin=/^[\p{Script=Latin}\p{N}\p{M}]+$/u.test([...need].join('')),ex=shuffle([...new Set([...b.flatMap(y=>L(y.p)).filter(isL),...(latin?'abcdefghilmnoprstuv':'')])].filter(c=>!need.has(c))).slice(0,Math.max(5,15-need.size)),keys=shuffle([...need,...ex]);
+    gset(gh(`<b>${T('Tentativi: {n}',{n:`<span id="tr">6</span>`})}</b>`,T('{n} di fila',{n:run}))+`<p class="ttl" style="margin-bottom:6px" dir="auto">${esc(x.m)}</p><p class="soft">${esc(dn(x.lang))}</p><div class="lets" id="lets" dir="auto"></div><div class="keys" id="keys">${keys.map(c=>`<button data-l="${esc(c)}">${esc(c)}</button>`).join('')}</div><div id="foot"></div>`);
+    const paint=late=>$('lets').innerHTML=ch.map(c=>!isL(c)?`<span class="sp">${esc(c)}</span>`:got.has(c)?`<span class="on">${esc(c)}</span>`:late?`<span class="late">${esc(c)}</span>`:`<span aria-label="${T('Lettera nascosta')}"></span>`).join('');paint();
+    $('keys').onclick=e=>{const k=e.target.closest('[data-l]');if(!k||k.disabled||t!==GT)return;const c=k.dataset.l;k.disabled=true;if(need.has(c)){got.add(c);k.style.color='var(--ok)'}else{tries--;$('tr').textContent=tries}paint();
+      const win=got.size===need.size;if(!win&&tries)return;for(const q of $('keys').children)q.disabled=true;if(win){run++;setRec('hide',run)}else{run=0;paint(true)}$('run').textContent=T('{n} di fila',{n:run});log({n:1,ok:win?1:0});
+      $('foot').innerHTML=`<div class="sheet ${win?'good':'bad'}" role="status"><h3>${T(win?'Parola trovata':'La parola era questa')}</h3><p class="t"><span class="w"><b dir="auto">${esc(x.p)}</b> <span dir="auto">${esc(x.m)}</span></span></p><button class="main" id="nx" style="margin-top:12px">${T('Prossima parola')}</button></div>`;$('nx').onclick=round;$('nx').focus({preventScroll:true});$('foot').scrollIntoView({block:'nearest'})}};round()}
+
+/* ---- profili ---- */
+let sure=0;
+addEventListener('storage',e=>{if(e.key===lk('words')||e.key===lk('days')){words=ls.get('words',[]);days=ls.get('days',{});render()}});
+function profView(){
+  put('plist',plist().map(p=>`<button class="prow" data-p="${esc(p.id)}" aria-pressed="${p.id===prof}"><span class="ava">${esc([...p.name][0]?.toUpperCase()||'?')}</span><span dir="auto">${esc(p.name)}</span>${p.id===prof?`<small>${T('in uso')}</small>`:''}</button>`).join(''));
+  if(document.activeElement!==$('pren'))$('pren').value=pname();$('pren').disabled=$('padd').disabled=!ready;
+  $('pdel').hidden=prof==='main';$('pdel').disabled=!ready;$('pdel').textContent=sure?T('Tocca di nuovo per eliminare «{w}» e {n} parole. Non si può annullare.',{w:pname(),n:words.length}):T('Elimina questo profilo')}
+const taken=(n,id)=>plist().some(p=>p.id!==id&&p.name.toLowerCase()===n.toLowerCase());
+$('plist').onclick=e=>{const b=e.target.closest('[data-p]');if(b){sure=0;$('pmsg').textContent='';useProfile(b.dataset.p)}};
+$('pform').onsubmit=async e=>{e.preventDefault();const n=$('pnew').value.trim();if(!n||!ready)return;if(taken(n)){$('pmsg').textContent=T('C’è già un profilo con questo nome.');return}
+  const id=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-3);$('padd').disabled=true;try{await link.add({id,name:n,at:Date.now()});$('pnew').value='';$('pmsg').textContent='';if(!profs.some(p=>p.id===id))profs=[...profs,{id,name:n,at:Date.now()}];const c={...DEF,ui:cfg.ui,theme:cfg.theme,size:cfg.size};ls.set('cfg',c,id);useProfile(id);await store.day('settings',c)}catch(x){lost(x)}$('padd').disabled=!ready};
+$('pren').onchange=async()=>{const n=$('pren').value.trim();if(!n||n===pname())return render();if(taken(n,prof)){$('pmsg').textContent=T('C’è già un profilo con questo nome.');$('pren').value=pname();return}
+  $('pmsg').textContent='';const o=profs.find(p=>p.id===prof)||{id:prof,at:Date.now()};try{await link.add({...o,name:n});profs=profs.filter(p=>p.id!==prof).concat({...o,name:n});render()}catch(x){lost(x)}};
+$('pdel').onclick=async()=>{if(!sure){sure=1;render();setTimeout(()=>{if(sure===1){sure=0;render()}},6000);return}
+  const id=prof,n=pname();if(id==='main')return;sure=0;$('pdel').disabled=true;useProfile('main');try{await link.wipe(id);toast(T('Profilo «{w}» eliminato.',{w:n}))}catch(x){lost(x)}render()};
+
+/* ---- importazione ---- */
+let imp=null;
+function impReset(){imp=null;$('iprev').hidden=true;$('imsg').textContent='';$('itxt').value=''}
+function table(t){t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');let sep=/^#separator:(.*)$/im.exec(t)?.[1].trim().toLowerCase();t=t.replace(/^#(separator|html|tags|columns|notetype|deck|guid)[^\n]*\n?/gim,'');
+  const first=t.split('\n').find(l=>l.trim())||'',bare=first.replace(/"[^"]*"/g,'');sep={tab:'\t',comma:',',semicolon:';'}[sep]||['\t',';',','].find(c=>bare.includes(c))||(/ = /.test(first)?'=':',');
+  const rows=[];let row=[],f='',q=false,start=true;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"'&&start){q=true;start=false}else if(c===sep){row.push(f);f='';start=true}else if(c==='\n'){row.push(f);rows.push(row);row=[];f='';start=true}else{f+=c;if(c.trim())start=false}}
+  row.push(f);rows.push(row);const el=document.createElement('textarea');const txt=x=>{x=x.replace(/<br\s*\/?>/gi,' ').replace(/<\/?[a-z][^>]*>/gi,'');el.innerHTML=x.replace(/</g,'&lt;');return el.value.trim()};
+  return rows.map(r=>r.map(txt)).filter(r=>r.some(Boolean))}
+const low=x=>String(x||'').trim().toLowerCase(),anyT=k=>(TR.get(k)||[k]).map(low);
+function code(x){x=low(x);if(!x)return'';if(LANGS[x])return x;for(const l in LANGS){if(low(LANGS[l])===x)return l;for(const u of UIS)try{if(low((names[u]??=new Intl.DisplayNames(u,{type:'language'})).of(l))===x)return l}catch{}}return anyT('Altra lingua').includes(x)?'xx':''}
+const COL={term:[...anyT('Parola'),'term','front','fronte','termine'],lang:anyT('Lingua'),tl:anyT('Tradotta in'),mean:[...anyT('Significato'),'definition','back','retro','translation','traduzione','definizione'],sent:[...anyT('Frase'),'example','esempio'],kind:anyT('Contesto'),src:anyT('Titolo'),notes:anyT('Note'),due:anyT('Prossimo ripasso'),srs:['srs']};
+$('icheck').onclick=()=>{
+  const rows=table($('itxt').value);let ix={term:0,mean:1};const hd=(rows[0]||[]).map(low),at=k=>hd.findIndex(x=>COL[k].includes(x));
+  if(at('term')>=0&&at('mean')>=0){ix={};for(const k in COL){const i=at(k);if(i>=0)ix[k]=i}rows.shift()}
+  const seen=new Set(words.map(w=>w.lang+'|'+norm(w.term))),list=[];let dup=0,bad=0,nw=0;
+  for(const r of rows){const g=k=>ix[k]==null?'':r[ix[k]]||'',term=g('term').slice(0,120),mean=g('mean').slice(0,400);if(!term||!mean){bad++;continue}
+    const lang=code(g('lang'))||$('ilang').value,key=lang+'|'+norm(term);if(seen.has(key)){dup++;continue}seen.add(key);if(list.length>=2000)continue;
+    const tl=ix.tl!=null&&code(g('tl'))||$('itl').value,sr=/^([\d.]+)\/(\d+)\/(\d+)\/(\d+)$/.exec(g('srs')),dd=/^\d{4}-\d\d-\d\d$/.test(g('due'))&&g('due'),w=fresh({term,mean,lang,tl:tl===lang?'same':tl,sent:g('sent').slice(0,500),src:g('src').slice(0,120),notes:g('notes').slice(0,400),kind:KINDS.find(k=>anyT(k).includes(low(g('kind'))))||'Altro'});
+    w.at-=list.length;if(sr&&dd)Object.assign(w,{ease:Math.min(5,Math.max(1.3,+sr[1]||2.5)),int:Math.min(365,+sr[2]),reps:+sr[3],lapses:+sr[4]});w.due=dd||plus(Math.floor(nw++/20));list.push(w)}
+  imp=list;$('iprev').hidden=!list.length;const over=seen.size-new Set(words.map(w=>w.lang+'|'+norm(w.term))).size>list.length;
+  $('imsg').textContent=list.length||dup?T('Nuove: {n}. Già presenti, saltate: {k}. Righe incomplete: {e}.',{n:list.length,k:dup,e:bad})+(over?' '+T('Il file supera il limite: importo le prime 2000 parole.'):'')+(nw>20?' '+T('Le parole senza data di ripasso vengono distribuite: 20 al giorno.'):''):T('Non ho trovato parole da importare.');
+  $('isample').innerHTML=list.slice(0,4).map(w=>`<p><b class="w" dir="auto">${esc(w.term)}</b> <span dir="auto">${esc(w.mean)}</span><br><span class="soft small">${esc(srcTxt(w))}</span></p>`).join('');$('igo').textContent=T('Importa {n} parole',{n:list.length})};
+$('ifile').onchange=async()=>{const f=$('ifile').files[0];$('ifile').value='';if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch{t=new TextDecoder(new Uint8Array(b)[0]===255?'utf-16le':'windows-1252').decode(b)}$('itxt').value=t;$('icheck').click()};
+$('ipick').onclick=()=>$('ifile').click();$('itxt').oninput=()=>{imp=null;$('iprev').hidden=true;$('imsg').textContent=''};$('ilang').onchange=$('itl').onchange=()=>{if(imp)$('icheck').click()};
+$('igo').onclick=async()=>{const l=imp,p=prof,st=store;if(!l?.length||!ready)return;imp=null;$('igo').disabled=$('icheck').disabled=$('ipick').disabled=true;let n=0;
+  try{for(const w of l){if(prof!==p)break;for(let k=0;;k++)try{await st.put(w);break}catch(x){if(k>4||!['resource_exhausted','unavailable'].includes(x?.code))throw x;await new Promise(q=>setTimeout(q,1500*(k+1)))}n++;if(n%10===0)$('imsg').textContent=T('Importo {n} di {k}… Tieni aperta la pagina.',{n,k:l.length})}
+    if(prof===p){impReset();$('imsg').textContent=T('Importate {n} parole.',{n})}}
+  catch(x){lost(x);$('imsg').textContent=T('Importazione interrotta dopo {n} parole. Riprova: quelle già presenti vengono saltate.',{n});$('iprev').hidden=true}
+  if(n&&prof===p)log({add:n});$('igo').disabled=$('icheck').disabled=$('ipick').disabled=false};
+
+/* ---- esercizi ---- */
+const norm=s=>s.normalize('NFC').toLowerCase().replace(/[’`]/g,"'").replace(/[.,!?;:«»"“”…¿¡]/g,'').replace(/\s+/g,' ').trim();
+const plain=s=>norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function dist(a,b){a=[...a];b=[...b];let p=b.map((_,i)=>i+1);p.unshift(0);a.forEach((x,i)=>{const c=[i+1];b.forEach((y,j)=>c.push(Math.min(p[j+1]+1,c[j]+1,p[j]+(x!==y))));p=c});return p[b.length]}
+const tlOf=w=>!w.tl||w.tl==='same'&&!w.lang?'it':w.tl==='same'?w.lang:w.tl;
+const sm=w=>w.kit?.m||short(w.mean);
+const others=w=>{const seen=new Set([norm(sm(w))]),o=[];for(const x of shuffle(words))if(x.lang===w.lang&&tlOf(x)===tlOf(w)&&norm(x.term)!==norm(w.term)&&!seen.has(norm(sm(x)))){seen.add(norm(sm(x)));o.push({p:x.term,m:sm(x),id:x.id})}
+  for(const x of shuffle(w.kit?.w||[]))if(norm(x.p)!==norm(w.term)&&!seen.has(norm(x.m))&&!o.some(y=>norm(y.p)===norm(x.p))){seen.add(norm(x.m));o.push(x)}return o};
+const wrongM=w=>w.kit?.no?.length>2?shuffle(w.kit.no).slice(0,3):others(w).slice(0,3).map(x=>x.m);
+const cutAt=(f,a)=>{const i=f.indexOf(a);return[f.slice(0,i),a,f.slice(i+a.length)]};
+const toks=f=>f.trim().split(/\s+/).map(x=>x.replace(/^[«»"“”„(¿¡]+|[.,!?;:…«»"“”)]+$/g,'')).filter(Boolean);
+const phr=(w,t)=>(w.bank||[]).map(b=>({...b,x:t==='gap'?[]:xs(w,b),u:b.u||0,o:Math.random()})).filter(b=>t==='gapc'?b.x.length>1:t==='build'?toks(b.f).length>3&&toks(b.f).length<13:true).sort((a,b)=>a.u-b.u||a.o-b.o);
+
+/* ---- frasi: Tatoeba ---- */
+const xs=(w,b)=>{const inn=new Set(toks(b.f).map(plain)),a=plain(b.a),o=new Map(),cap=!['de'].includes(w.lang),add=x=>{const p=plain(x);if(p.length>2&&!inn.has(p)&&p.slice(0,4)!==a.slice(0,4)&&!/\d/.test(p))o.set(p,x)};
+  const mine=shuffle(words.filter(x=>x.lang===w.lang&&x.id!==w.id&&!/\s/.test(x.term))).slice(0,2);for(const x of mine)add(x.term);
+  const t=shuffle(words.filter(x=>x.lang===w.lang).flatMap(x=>(x.bank||[]).flatMap(y=>toks(y.f).slice(cap?1:0)))).filter(x=>x.length>3&&(!cap||x[0]===x[0].toLowerCase()));for(const x of t){if(o.size>2)break;add(x)}return[...o.values()].slice(0,3)};
+/* trova nella frase la forma usata della parola, anche flessa */
+function formIn(f,term,lang){const t=lang==='en'?term.replace(/^to /i,''):term,once=a=>a&&f.split(a).length===2?a:null;if(['zh','ja','ko','th'].includes(lang))return once(f.includes(t)?t:'');
+  const tk=[...f.matchAll(/[\p{L}\p{M}\p{N}]+(?:['’-][\p{L}\p{M}\p{N}]+)*/gu)].map(m=>m[0]),p=plain(t);if(/\s/.test(t)){const i=f.toLowerCase().indexOf(t.toLowerCase());return i<0?null:once(f.slice(i,i+t.length))}
+  const ex=tk.filter(x=>plain(x)===p);if(ex.length)return ex.length===1?once(ex[0]):null;const k=Math.max(4,Math.ceil(p.length*.6)),st=p.length<4?[]:tk.filter(x=>{const y=plain(x);return y.length<=p.length+4&&y.slice(0,k)===p.slice(0,k)});return st.length===1?once(st[0]):null}
+/* inglese: scarta le frasi in cui la parola è usata in una categoria di cui non hai salvato il significato */
+const DET=/(?:^|[\s"“])(?:a|an|the|my|your|his|her|its|our|their|this|that|some|any|no|just a|only a)\s+$/i,VRB=/(?:^|[\s"“])(?:to|i|you|we|they|don't|didn't|can|could|will|would|must|should|let's|please)\s+$/i;
+function fits(f,a,w,pos){if(w.lang!=='en'||!pos?.size||/\s/.test(a))return true;const b=plain(w.term.replace(/^to /i,'')),x=plain(a),pre=f.slice(0,f.indexOf(a));
+  if(x!==b&&x!==b+'s'&&x!==b+'es'&&x!==b.replace(/y$/,'ies')){if(/(er|est)$/.test(x)&&pos.has('Aggettivo'))return true;if(/ly$/.test(x))return pos.has('Avverbio');return pos.has('Verbo')}
+  if(DET.test(pre)&&!pos.has('Sostantivo')&&!pos.has('Aggettivo'))return false;if(VRB.test(pre)&&!pos.has('Verbo'))return false;return true}
+async function posOf(w){if(w.lang!=='en'||/\s/.test(w.term.replace(/^to /i,'')))return null;let r=null;try{r=await lookup(w.term,w.lang,w.tl||'it')}catch{return null}if(!r?.all||new Set(r.all).size<2)return null;const o=new Set();for(const x of w.mean.split(/[;,]/)){const p=r.pos[plain(x)];if(p)o.add(p)}if(/^to /i.test(w.term))o.add('Verbo');return o.size?o:null}
+const short=m=>{let x=m.split(/;\s*/)[0].replace(/^(\([^)]*\)\s*)+/,'').trim()||m;if(x.length>60)x=x.split(/[,:]\s/)[0];return x.length>90?x.slice(0,88)+'…':x};
+const jobs={},str=(v,n=200)=>typeof v==='string'?v.trim().slice(0,n):'',arr=v=>Array.isArray(v)?v:[];
+function prep(id){return jobs[id]??=make(id).finally(()=>delete jobs[id])}
+async function make(id){
+  const w=byId(id);if(!w||!ready)return;const T2=tlOf(w),k={m:short(w.mean),no:[],w:[],situ:[],src:T2===w.lang||!ISO3[T2]?'all':'tr',nx:'',fin:!ISO3[w.lang],...w.kit};let nu=[];const pos=k.fin?null:await posOf(w);k.v=2;const old=new Set((w.bank||[]).map(b=>b.f));
+  if(!w.kit&&w.sent&&!old.has(w.sent)){const a=w.sent.length<200&&formIn(w.sent,w.term,w.lang);if(a){nu.push({f:w.sent,a,t:'',u:0,own:1});old.add(w.sent)}}
+  const q=(w.lang==='en'?w.term.replace(/^to /i,''):w.term).replace(/[^\p{L}\p{M}\p{N}' -]/gu,' ').replace(/-/g,' ').trim();if(!q)k.fin=true;
+  for(let i=0;i<5&&!k.fin&&nu.filter(b=>!b.own).length<5;i++){
+    const u=k.nx||'https://api.tatoeba.org/v1/sentences?'+new URLSearchParams({lang:ISO3[w.lang],q:/\s/.test(q)?`"${q}"`:q,sort:'relevance',limit:'20',is_unapproved:'no',...(['zh','ja','th'].includes(w.lang)?{}:{word_count:'3-13'}),...(k.src==='tr'?{'trans:lang':ISO3[T2],'showtrans:lang':ISO3[T2]}:T2!==w.lang&&ISO3[T2]?{'showtrans:lang':ISO3[T2]}:{showtrans:'none'})});
+    let j;try{j=await net(u)}catch(e){if(nu.length||w.kit&&e.code?.startsWith?.('http_4'))break;throw e}
+    for(const x of arr(j.data)){const f=str(x.text,200);if(!f||old.has(f))continue;const a=formIn(f,w.term,w.lang);if(!a||!fits(f,a,w,pos))continue;old.add(f);const tr=arr(x.translations).sort((p,q)=>q.is_direct-p.is_direct)[0];nu.push({f,a,t:str(tr?.text),u:0,s:[x.id,str(x.owner,40)]})}
+    const nx=j.paging?.has_next&&/^https:\/\/api\.tatoeba\.org\//.test(j.paging.next||'')?j.paging.next:'';k.nx=nx;if(!nx){if(k.src==='tr')k.src='all';else k.fin=true}}
+  const now=byId(id);if(!now)return;const bank=[...nu,...(now.bank||[])].sort((a,b)=>!!b.own-!!a.own||(a.u||0)-(b.u||0)).slice(0,24);await store.put({...now,bank,kit:k})}
+function stock(){if(S.off)return;const s=S,w=S.ids.map(byId).filter(w=>w&&!jobs[w.id]&&(!w.kit||!w.kit.fin&&(w.bank||[]).filter(b=>!b.u).length<2)).sort((a,b)=>S.recent.lastIndexOf(b.id)-S.recent.lastIndexOf(a.id)||a.due.localeCompare(b.due));
+  for(const x of w.slice(0,Math.max(0,1-Object.keys(jobs).length)))prep(x.id).then(()=>{s.err=0},e=>{s.err=(s.err||0)+1;if(s.err>2)s.off=why(e)})}
+const why=()=>T('Frasi non raggiungibili: controlla la connessione.');
+
+/* ---- scelta di parola ed esercizio ---- */
+function can(t,w){const o=others(w).length;return{gapc:phr(w,t).length,gap:phr(w,t).length,build:phr(w,t).length,choice:wrongM(w).length>2,rchoice:o>2,match:o>2,situ:w.kit?.situ?.length,listen:cfg.listen&&voice(w.lang),type:1}[t]}
+function kindOf(w){let p=SETS[mode].filter(t=>can(t,w));if(!w.reps&&!S.seen.has(w.id)){const e=p.filter(t=>['choice','gapc','match','rchoice'].includes(t));if(e.length)p=e}
+  for(const k of[3,2,1]){const q=p.filter(t=>!S.types.slice(-k).includes(t));if(q.length){p=q;break}}return p.length?p[Math.floor(Math.random()*p.length)]:'type'}
+function pick(){
+  const all=S.ids.map(byId).filter(Boolean);if(!all.length)return null;
+  const k=Math.min(3,all.length-1),rec=k?S.recent.slice(-k):[],p=all.filter(w=>!rec.includes(w.id));
+  const again=S.retry.find(x=>x.at<=S.n&&p.some(w=>w.id===x.id));if(again){S.retry=S.retry.filter(x=>x!==again);return byId(again.id)}
+  const due=p.filter(w=>isDue(w)&&!S.seen.has(w.id)).sort((a,b)=>a.due.localeCompare(b.due));if(due.length)return due[0];
+  const wt=w=>1+Math.min(3,w.lapses)+(w.reps<2?2:0)+2*(S.miss.get(w.id)||0);let x=Math.random()*p.reduce((a,w)=>a+wt(w),0);return p.find(w=>(x-=wt(w))<=0)||p[0]}
+function start(){const p=pool();if(!p.length||!ready)return;S={ids:p.map(w=>w.id),n:0,ok:0,run:0,seen:new Set(),miss:new Map(),retry:[],recent:[],types:[]};$('setup').hidden=true;$('card').hidden=false;ask()}
+$('start').onclick=start;$('go').onclick=()=>{show('ex');stop();langSel('xlang');$('xlang').value='';$('xscope').value='all';mode='mix';start()};
+function stop(){S=null;GT++;clearInterval(GI);$('card').hidden=true;$('setup').hidden=false;render()}
+const head=()=>`<div class="row"><button class="plain" id="quit">${T('Termina')}</button><div class="bar" role="img" aria-label="${T('{n} su 10',{n:S.n%10})}"><i style="width:${S.n%10*10||(S.n?100:3)}%"></i></div><b id="run" role="status">${T('{n} di fila',{n:S.run})}</b></div>`;
+const quitOn=()=>$('quit').onclick=()=>S.n?end():stop();
+async function ask(){
+  const s=S,w=pick();if(!w)return end();stock();
+  if(!w.kit&&!s.off){
+    $('card').innerHTML=head()+`<p class="ttl" role="status">${T('Preparo gli esercizi per «{w}»…',{w:esc(w.term)})}</p><p class="soft">${T('La prima volta scarico frasi vere da Tatoeba. Poi restano salvate.')}</p>`;quitOn();
+    try{await prep(w.id)}catch(e){if(S!==s)return;
+      $('card').innerHTML=head()+`<p class="ttl">${T('Gli esercizi con le frasi non sono pronti')}</p><p>${esc(why(e))}</p><p class="row" style="margin-top:18px"><button class="main" id="re">${T('Riprova')}</button><button id="go2">${T('Continua senza frasi nuove')}</button></p>`;quitOn();$('re').onclick=()=>{s.off='';ask()};$('go2').onclick=()=>{s.off=why(e);ask()};return}
+    if(S!==s)return}
+  draw(byId(w.id)||w)}
+
+/* ---- esercizi ---- */
+const TT={gapc:'Inserisci la parola giusta',gap:'Scrivi la parola che manca',build:'Traduci la frase',choice:'Che cosa significa?',rchoice:'Scrivi la parola',match:'Tocca le coppie',situ:'In quale situazione la useresti?',listen:'Scrivi quello che senti',type:'Scrivi la parola'};
+function draw(w){
+  const t=kindOf(w),ph=['gapc','gap','build'].includes(t)?phr(w,t)[0]:null,L=dl(w);Object.assign(S,{w,t,ph,done:false,val:null});S.types.push(t);
+  const big=x=>`<p class="q" dir="auto"${L}>${esc(x)}</p>`,mid=x=>`<p class="q s" dir="auto">${esc(x)}</p>`,g=ph&&cutAt(ph.f,ph.a);
+  const opt=(o,c,l='')=>`<div class="${c}" id="opts">${o.map((x,i)=>`<button class="tile" data-c="${i}" aria-pressed="false" dir="auto"${l}>${esc(x)}</button>`).join('')}</div>`;
+  const field=`<form id="tf"><input id="try" dir="auto"${L} aria-label="${T('La tua risposta')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></form>`;
+  const line=ph&&`<p class="q s" dir="auto"${L}>${esc(g[0])}<span class="slot" id="slot">&nbsp;</span>${esc(g[2])}</p>`,tr=ph?.t?`<p class="soft" style="margin:-8px 0 22px">${esc(ph.t)}</p>`:'';
+  let h='',ttl=T(TT[t]);
+  if(t==='gapc'){S.sol=ph.a;S.o=shuffle([ph.a,...ph.x.slice(0,3)]);h=line+opt(S.o,'chips',L)}
+  if(t==='gap'){S.sol=ph.a;h=line+(tr||`<p class="soft" style="margin:-8px 0 22px">${esc(sm(w))}</p>`)+field}
+  if(t==='choice'){S.sol=sm(w);S.o=shuffle([sm(w),...wrongM(w)]);h=big(w.term)+opt(S.o,'list')}
+  if(t==='rchoice'){S.sol=w.term;S.o=shuffle([w.term,...others(w).slice(0,3).map(x=>x.p)]);ttl=T('Come si dice in {l}?',{l:rl(w.lang)});h=mid(sm(w))+opt(S.o,'list',L)}
+  if(t==='situ'){const u=[...w.kit.situ].sort((a,b)=>(a.u||0)-(b.u||0)||Math.random()-.5)[0];S.si=u;S.sol=u.ok;S.o=shuffle([u.ok,...u.ko.slice(0,2)]);h=big(w.term)+opt(S.o,'list')}
+  if(t==='type'){S.sol=w.term;ttl=T('Scrivi in {l}',{l:rl(w.lang)});h=mid(sm(w))+field}
+  if(t==='listen'){S.sol=w.term;h='<p style="margin:0 0 20px"><button id="play">'+T('Riascolta')+'</button></p>'+field}
+  if(t==='build'){S.sol=toks(ph.f).join(' ');if(!ph.t)ttl=T('Rimetti in ordine la frase');h=(ph.t?mid(ph.t):'')+`<div class="line" id="out" dir="auto"${L} aria-label="${T('La tua frase')}"></div><div class="chips" id="bank" dir="auto"${L}></div>`}
+  if(t==='match')h='<div class="pairs" id="pairs"></div>';
+  const gm=S.goal;S.goal=0;$('card').innerHTML=head()+(gm?`<p class="fb2" role="status"><b>${T('Obiettivo di oggi raggiunto: {n} esercizi.',{n:goal()})}</b> ${T('Puoi continuare quanto vuoi.')}</p>`:S.n&&S.n%10===0?`<p class="soft" style="margin-top:14px">${T('{n} esercizi fatti, si continua.',{n:S.n})}</p>`:'')+(S.off&&!S.told?`<p class="small soft" style="margin-top:14px">${esc(S.off)}</p>`:'')+`<h2 class="ttl"${S.n&&S.n%10===0?' style="margin-top:10px"':''}>${ttl}</h2><div id="a">${h}</div><div id="foot"><div class="in2 row" style="justify-content:space-between"><button class="plain" id="idk">${T('Non la so')}</button><button class="main" id="ck" disabled>${T('Controlla')}</button></div></div>`;
+  if(S.off)S.told=1;quitOn();
+  const set=v=>{S.val=v;$('ck').disabled=!v};
+  $('idk').onclick=()=>result(0,T('Ecco la risposta'));$('ck').onclick=check;
+  if($('opts'))$('opts').onclick=e=>{const b=e.target.closest('[data-c]');if(!b||S.done)return;for(const x of $('opts').children)x.setAttribute('aria-pressed',x===b);set(S.o[b.dataset.c]);if($('slot')){$('slot').textContent=S.val;$('slot').classList.add('on')}};
+  if($('tf')){$('try').oninput=()=>set($('try').value.trim());$('tf').onsubmit=e=>{e.preventDefault();if(S.val&&!S.done)check()};$('try').focus({preventScroll:true})}
+  if(t==='listen'){$('play').onclick=()=>say(w);say(w)}
+  if(t==='build'){const sol=toks(ph.f),all=shuffle([...sol,...(ph.t?(ph.x||[]).filter(x=>!/\s/.test(x)&&!sol.includes(x)).slice(0,2):[])]);let out=[];
+    const paint=()=>{$('out').innerHTML=out.map(i=>`<button class="tile" data-i="${i}">${esc(all[i])}</button>`).join('');$('bank').innerHTML=all.map((x,i)=>`<button class="tile${out.includes(i)?' gone':''}" data-i="${i}">${esc(x)}</button>`).join('');set(out.map(i=>all[i]).join(' '))};paint();
+    $('bank').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!S.done){out.push(+b.dataset.i);paint()}};$('out').onclick=e=>{const b=e.target.closest('[data-i]');if(b&&!S.done){out=out.filter(i=>i!==+b.dataset.i);paint()}}}
+  if(t==='match')pairs(w)}
+const lock=()=>$('a').querySelectorAll('input,button').forEach(x=>x.disabled=true);
+function check(){const v=S.val;if(!v||S.done)return;
+  if($('opts')){return result(v===S.sol?2:0)}
+  const strip=x=>S.w.lang==='en'?x.replace(/^to /,''):x,a=strip(norm(v)),b=strip(norm(S.sol));
+  if(S.t==='build')return result(a===b?2:0,a===b?'':T('Non proprio'),a!==b);
+  if(a===b)return result(2);
+  const st=cfg.strict;
+  if(plain(a)===plain(b))return result(st?0:2,st?T('Risposta sbagliata'):T('Giusto, ma attenzione agli accenti'),1);
+  if(S.t==='gap'&&a===strip(norm(S.w.term)))return result(st?0:1,T('Parola giusta, qui però cambia forma'),1);
+  if([...b].length>4&&dist(a,b)===1)return result(st?0:1,T('Quasi: una lettera di differenza'),1);
+  result(0,'',1)}
+function result(g,title,over){if(S.done)return;S.done=true;const w=S.w,t=S.t,L=dl(w);$('run').textContent=T('{n} di fila',{n:g?S.run+1:0});
+  if($('opts'))for(const b of $('opts').children){const v=S.o[b.dataset.c];b.classList.add(v===S.sol?'r':v===S.val?'x':'off')}
+  if($('slot')){$('slot').textContent=S.sol;$('slot').classList.add('on')}lock();
+  const full=S.ph?`<p class="w" dir="auto"${L}>${esc(S.ph.f)}</p>${S.ph.t?`<p>${esc(S.ph.t)}</p>`:''}${S.ph.s?`<p class="small soft"><a style="color:inherit" href="https://tatoeba.org/sentences/show/${+S.ph.s[0]}" target="_blank" rel="noopener">Tatoeba</a>${S.ph.s[1]?', '+esc(S.ph.s[1]):''}</p>`:''}`:'',word=`<p class="w"><b dir="auto"${L}>${esc(w.term)}</b> <span dir="auto">${esc(sm(w))}</span></p>`;
+  const sit=t==='situ'?`<p>${esc(S.sol)}</p>`:'';
+  $('foot').innerHTML=`<div class="sheet ${g?'good':'bad'}" role="status"><h3>${title||(g?['',T('Bene'),T('Esatto')][g]:T('Risposta sbagliata'))}</h3><div class="t">${full}${sit}${word}</div><div class="row" style="margin-top:12px;justify-content:space-between"><button class="main" id="nx">${T('Continua')}</button><span class="row">${over?`<button class="plain" id="ov">${g?T('Segna come sbagliata'):T('La mia era valida')}</button>`:''}${sayBtn(w)}</span></div></div>`;
+  $('nx').onclick=()=>commit(g);if(over)$('ov').onclick=()=>commit(g?0:2);if(cfg.say&&voice(w.lang))say(w);$('nx').focus({preventScroll:true});$('foot').scrollIntoView({block:'nearest'})}
+function pairs(w){const ws=[{p:w.term,m:sm(w),id:w.id},...others(w).slice(0,4)],k=ws.map((x,i)=>i),A=shuffle(k),B=shuffle(k);let sel=null,left=ws.length;const err=new Set();S.val=null;$('idk').hidden=true;$('ck').hidden=true;
+  $('pairs').innerHTML=[[A,'p','l'],[B,'m','r']].map(([x,f,d])=>`<div>${x.map(i=>`<button class="tile" aria-pressed="false" data-s="${d}" data-k="${i}" dir="auto"${d==='l'?dl(w):' style="font-size:17px"'}>${esc(ws[i][f])}</button>`).join('')}</div>`).join('');
+  $('pairs').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(sel===b){b.setAttribute('aria-pressed','false');sel=null;return}
+    if(!sel||sel.dataset.s===b.dataset.s){sel?.setAttribute('aria-pressed','false');sel=b;b.setAttribute('aria-pressed','true');return}
+    const a=sel;sel=null;a.setAttribute('aria-pressed','false');
+    if(a.dataset.k===b.dataset.k){for(const x of[a,b]){x.disabled=true;x.classList.add('r');setTimeout(()=>{x.classList.remove('r');x.classList.add('off')},500)}
+      if(!--left){S.done=true;if(!err.size)$('run').textContent=T('{n} di fila',{n:S.run+1});const ids=[...err].map(i=>ws[i].id).filter(Boolean);$('foot').innerHTML=`<div class="sheet ${err.size?'bad':'good'}" role="status"><h3>${err.size?T('Fatto, con qualche errore'):T('Tutte le coppie giuste')}</h3><div class="row" style="margin-top:12px"><button class="main" id="nx">${T('Continua')}</button></div></div>`;$('nx').onclick=()=>commit(null,!err.size,ids);$('nx').focus({preventScroll:true})}}
+    else{$('run').textContent=T('{n} di fila',{n:0});err.add(+a.dataset.k).add(+b.dataset.k);for(const x of[a,b]){x.classList.add('x');setTimeout(()=>x.classList.remove('x'),600)}}}}
+function commit(g,okm,errs){if(!S?.done)return;S.done=false;const id=S.w.id,w=byId(id),good=g===null?okm:g>0;S.n++;if(good){S.ok++;S.run++}else S.run=0;S.recent.push(id);
+  for(const m of g===null?errs:g===0?[id]:[]){S.miss.set(m,(S.miss.get(m)||0)+1);if(S.ids.includes(m)&&!S.retry.some(x=>x.id===m))S.retry.push({id:m,at:S.n+2})}
+  if(w){let n=w;if(S.ph)n={...n,bank:(n.bank||[]).map(b=>b.f===S.ph.f?{...b,u:(b.u||0)+1}:b)};
+    if(S.t==='situ'&&n.kit)n={...n,kit:{...n.kit,situ:n.kit.situ.map(u=>u.ok===S.si.ok?{...u,u:(u.u||0)+1}:u)}};
+    /* conta per il calendario solo la prima risposta sulla parola in questa sessione */
+    if(g!==null&&!S.seen.has(id)){S.seen.add(id);if(isDue(w)||g===0)n={...n,...next(w,g)}}
+    if(n!==w)store.put(n).catch(lost)}
+  const was=hit(today());log({n:1,ok:good?1:0});if(!was&&hit(today()))S.goal=1;ask()}
+function end(){const{n,ok}=S,m=[...S.miss].sort((a,b)=>b[1]-a[1]).map(x=>byId(x[0])).filter(Boolean).slice(0,12);S.done=false;S.w=null;
+  $('card').innerHTML=`<h2>${T('{n} giuste su {k}',{n:ok,k:n})}</h2><p class="soft" style="margin:8px 0 18px">${m.length?T('Le parole su cui insistere:'):T('Nessun errore.')}</p>${m.map(w=>`<p class="w" style="font-size:21px;padding:6px 0"><b dir="auto">${esc(w.term)}</b> <span dir="auto">${esc(sm(w))}</span></p>`).join('')}<p style="margin-top:20px"><button class="main" id="again">${T('Torna agli esercizi')}</button></p>`;
+  $('again').onclick=stop;$('again').focus()}
+addEventListener('keydown',e=>{if(tab!=='ex'||!S||S.done||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+  if(/^[1-4]$/.test(e.key))$('opts')?.children[e.key-1]?.click();
+  if(e.key==='Enter'&&$('ck')&&!$('ck').disabled&&e.target.matches?.('.tile[data-c],body')){e.preventDefault();check()}});
+
+/* ---- account e sincronizzazione (Firebase, via REST) ---- */
+const FB=window.POCKET?.apiKey&&window.POCKET?.projectId?window.POCKET:null,gls={get(k,d){try{return JSON.parse(localStorage.getItem('pit.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('pit.'+k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem('pit.'+k)}catch{}}};
+let me=gls.get('auth',null),tok=null,syncing=null,again=false,syT=0,syMsg='',ask2=null,delOn=false;
+const DB=()=>`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FB.projectId)}/databases/(default)/documents`,root=()=>`projects/${FB.projectId}/databases/(default)/documents/users/${me.uid}/items/`;
+async function call(u,body,head={}){let r;try{r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json',...head},body:JSON.stringify(body)})}catch{throw{code:'net'}}let j=null;try{j=await r.json()}catch{}if(!r.ok)throw{code:String((Array.isArray(j)?j[0]:j)?.error?.message||'HTTP_'+r.status).split(' ')[0],st:r.status};return j}
+const idt=(m,b)=>call(`https://identitytoolkit.googleapis.com/v1/accounts:${m}?key=${encodeURIComponent(FB.apiKey)}`,b);
+async function token(){if(tok&&tok.t>Date.now()+60000)return tok.v;let r;try{r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FB.apiKey)}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:me.rt})})}catch{throw{code:'net'}}
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status===400||r.status===401||r.status===403?'EXPIRED':'HTTP_'+r.status};tok={v:j.id_token,t:Date.now()+(+j.expires_in||3600)*1000};if(j.refresh_token&&me){me.rt=j.refresh_token;gls.set('auth',me)}return tok.v}
+const fs=async(path,b)=>call(DB()+path,b,{Authorization:'Bearer '+await token()});
+const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}return(a>>>0).toString(36)+(b>>>0).toString(36)};
+const canon=o=>Array.isArray(o)?o.map(canon):o&&typeof o==='object'?Object.fromEntries(Object.keys(o).sort().map(k=>[k,canon(o[k])])):o,ser=o=>JSON.stringify(canon(o));
+const pids=()=>['main',...profs.map(p=>p.id).filter(p=>p!=='main')],rdW=p=>p===prof?words:ls.get('words',[],p),rdD=p=>p===prof?days:ls.get('days',{},p);
+/* tutto ciò che va online: parole senza frasi scaricate, giorni, impostazioni, nomi dei profili */
+function snap(){const o=new Map();for(const p of profs)o.set('p_'+p.id,ser({name:p.name,at:p.at||0}));for(const p of pids()){for(const w of rdW(p)){const{bank,kit,...x}=w;o.set(`w_${p}_${w.id}`,ser(x))}const d=rdD(p);for(const k in d)o.set(`d_${p}_${k}`,ser(d[k]))}return o}
+const parseId=k=>{const m=/^([wdp])_([a-z0-9]+)(?:_(.+))?$/i.exec(k);return m&&{t:m[1],p:m[2],k:m[3]}};
+const isDay=k=>/^\d{4}-\d\d-\d\d$/.test(k);
+/* due dispositivi hanno cambiato la stessa cosa: si tiene il risultato più utile, senza perdere esercizi */
+function merge(id,L,R,base){const l=JSON.parse(L),r=JSON.parse(R),t=id.t;
+  if(t==='w'){const s=x=>(x.reps||0)+(x.lapses||0);return s(l)>s(r)?l:r}
+  if(t==='d'&&isDay(id.k)){const o={...r};for(const k of['n','ok','add'])o[k]=Math.max(0,(+r[k]||0)+(+l[k]||0)-(+base?.[k]||0));return o}
+  if(t==='d'&&id.k==='records'){const o={...r};for(const k in l)o[k]=o[k]==null?l[k]:k==='mem'?Math.min(o[k],l[k]):Math.max(o[k],l[k]);return o}return r}
+const okId=x=>typeof x==='string'&&/^[\w-]{1,80}$/.test(x);
+function valid(id,o){if(!o||typeof o!=='object'||Array.isArray(o))return false;if(id.t==='w')return okId(id.k)&&typeof o.term==='string'&&typeof o.mean==='string'&&/^\d{4}-\d\d-\d\d$/.test(o.due||'')&&LANGS[o.lang];if(id.t==='p')return typeof o.name==='string';return['settings','goal','records'].includes(id.k)||isDay(id.k||'')}
+const cleanW=(o,k)=>{const s=(x,n)=>typeof x==='string'?x.slice(0,n):'',n=(x,d)=>Number.isFinite(+x)?+x:d;return{...o,id:k,term:s(o.term,120),mean:s(o.mean,400),sent:s(o.sent,500),src:s(o.src,120),notes:s(o.notes,400),kind:KINDS.includes(o.kind)?o.kind:'Altro',tl:o.tl==='same'||LANGS[o.tl]?o.tl:'it',ease:n(o.ease,2.5),int:n(o.int,0),reps:n(o.reps,0),lapses:n(o.lapses,0),at:n(o.at,0)}};
+/* applica in locale: ops = [[id, oggetto | null]] */
+function apply(ops){const W={},Dd={};let pr=false;for(const[k,o]of ops){const id=parseId(k);if(!id)continue;
+    if(id.t==='p'){profs=profs.filter(x=>x.id!==id.p);if(o)profs.push({id:id.p,name:String(o.name).slice(0,30),at:+o.at||0});pr=true}
+    else if(id.t==='w'){const a=W[id.p]??=new Map(rdW(id.p).map(w=>[w.id,w]));if(o){const old=a.get(id.k),n=cleanW(o,id.k),same=old&&old.term===n.term&&old.mean===n.mean&&old.lang===n.lang&&old.tl===n.tl;a.set(id.k,same?{...n,...(old.bank?{bank:old.bank}:{}),...(old.kit?{kit:old.kit}:{})}:n)}else a.delete(id.k)}
+    else{const d=Dd[id.p]??={...rdD(id.p)};if(o)d[id.k]=o;else delete d[id.k]}}
+  for(const p in W){const a=[...W[p].values()];if(p===prof)words=a;ls.set('words',a,p)}for(const p in Dd){if(p===prof)days=Dd[p];ls.set('days',Dd[p],p)}
+  if(pr){ls.set('profs',profs);if(prof!=='main'&&!profs.some(p=>p.id===prof))useProfile('main')}if(Dd[prof])pullCfg();render()}
+async function pull(st){const got=new Map();let cur=st.cur?{s:new Date(Date.parse(st.cur)-15000).toISOString(),n:null}:null,last=st.cur||'';
+  for(;;){const q={from:[{collectionId:'items'}],orderBy:[{field:{fieldPath:'s'},direction:'ASCENDING'},{field:{fieldPath:'__name__'},direction:'ASCENDING'}],limit:300};
+    if(cur)q.startAt=cur.n?{values:[{timestampValue:cur.s},{referenceValue:cur.n}],before:false}:{values:[{timestampValue:cur.s}],before:true};
+    const r=(await fs(`/users/${me.uid}:runQuery`,{structuredQuery:q})).filter(x=>x.document);
+    for(const{document:d}of r){const f=d.fields||{};got.set(d.name.split('/').pop(),f.x?.booleanValue?null:f.j?.stringValue??null);last=f.s.timestampValue;cur={s:last,n:d.name}}
+    if(r.length<300)return{got,last}}}
+async function sync1(){
+  const st=gls.get('sync',null)?.uid===me.uid?gls.get('sync'):{uid:me.uid,cur:'',m:{}},u0=me.uid,first=!st.cur;const{got,last}=await pull(st);if(me?.uid!==u0)return;
+  const loc=snap(),ops=[],m=st.m,put=(k,j)=>{m[k]={h:hash(j)};const id=parseId(k);if(id.t==='d'&&isDay(id.k)){const o=JSON.parse(j);m[k].b={n:o.n,ok:o.ok,add:o.add}}};
+  const same=new Map();if(first)for(const[k,j]of loc){const id=parseId(k);if(id.t==='w'){const o=JSON.parse(j);same.set([id.p,o.lang,norm(o.term),norm(o.mean)].join('|'),[k,o])}}
+  for(const[k,R]of got){const id=parseId(k);if(!id)continue;const L=loc.get(k),h=m[k]?.h;
+    if(R===null){if(L==null||h&&hash(L)===h){if(L!=null)ops.push([k,null]);delete m[k]}else delete m[k];continue}
+    let o;try{o=JSON.parse(R)}catch{continue}if(!valid(id,o))continue;
+    if(L===R){put(k,R);continue}if(h===hash(R))continue;
+    if(L==null){if(h)continue;
+      if(first&&id.t==='w'){const d=same.get([id.p,o.lang,norm(o.term),norm(o.mean)].join('|'));if(d&&d[0]!==k){if((d[1].reps||0)>(o.reps||0)){o={...o,ease:d[1].ease,int:d[1].int,reps:d[1].reps,lapses:d[1].lapses,due:d[1].due};ops.push([k,o]);m[k]={h:hash(R)}}else{ops.push([k,o]);put(k,R)}ops.push([d[0],null]);continue}}
+      ops.push([k,o]);put(k,R);continue}
+    if(h&&hash(L)===h){ops.push([k,o]);put(k,R);continue}
+    const g=merge(id,L,R,m[k]?.b);ops.push([k,g]);put(k,R)}
+  if(ops.length)apply(ops);
+  /* invio delle differenze */
+  const now=snap(),wr=[],done=[];for(const[k,j]of now)if(m[k]?.h!==hash(j)&&j.length<30000){wr.push({update:{name:root()+k,fields:{j:{stringValue:j},x:{booleanValue:false}}},updateTransforms:[{fieldPath:'s',setToServerValue:'REQUEST_TIME'}]});done.push([k,j])}
+  for(const k in m)if(!now.has(k)){wr.push({update:{name:root()+k,fields:{j:{stringValue:''},x:{booleanValue:true}}},updateTransforms:[{fieldPath:'s',setToServerValue:'REQUEST_TIME'}]});done.push([k,null])}
+  /* se le parole locali sono sparite tutte insieme non è una scelta dell'utente: si riscaricano, non si cancellano online */
+  if(done.filter(x=>x[1]===null&&x[0][0]==='w').length>5&&![...now.keys()].some(k=>k[0]==='w')){gls.set('sync',{uid:me.uid,cur:'',m:{}});again=true;return}
+  st.cur=last||st.cur;const keep=()=>{if(me?.uid===u0)gls.set('sync',st)};keep();
+  for(let i=0;i<wr.length;i+=200){await fs(':commit',{writes:wr.slice(i,i+200)});for(const[k,j]of done.slice(i,i+200))if(j===null)delete m[k];else put(k,j);if(!st.cur)st.cur='2020-01-01T00:00:00Z';keep()}
+  if(!st.cur){st.cur='2020-01-01T00:00:00Z';keep()}}
+function doSync(){if(!FB||!me||ask2)return Promise.resolve();if(syncing){again=true;return syncing}if(navigator.onLine===false){syMsg=T('Sei offline: sincronizzo appena torna la connessione.');accView();return Promise.resolve()}
+  syMsg=T('Sincronizzo…');accView();
+  return syncing=sync1().then(()=>{syMsg=T('Tutto sincronizzato alle {w}.',{w:new Date().toLocaleTimeString(UI(),{hour:'2-digit',minute:'2-digit'})})},e=>{if(e?.code==='EXPIRED'){me=null;tok=null;gls.del('auth');syMsg='';$('amsg').textContent=T('Sessione scaduta: accedi di nuovo.')}else syMsg=e?.code==='net'?T('Sei offline: sincronizzo appena torna la connessione.'):T('Sincronizzazione non riuscita. Le parole sono al sicuro su questo dispositivo.')+' ('+(e?.code||e?.message||'?')+')'})
+    .finally(()=>{syncing=null;accView();if(again){again=false;later(1500)}})}
+const later=ms=>{if(!FB||!me)return;clearTimeout(syT);syT=setTimeout(doSync,ms)};
+function accView(){if(!FB)return;$('acc').hidden=false;$('aout').hidden=!!me||!!ask2;$('ain').hidden=!me||!!ask2;$('aask').hidden=!ask2;$('awho').textContent=me?T('Collegato come {w}',{w:me.email}):'';$('async').textContent=syMsg;$('adelp').hidden=!delOn;$('adel').textContent=delOn?T('Scrivi la password e tocca di nuovo per eliminare account e dati online. Non si può annullare. Le parole restano su questo dispositivo.'):T('Elimina account');$('bnote').hidden=!!me}
+const aerr=e=>{const c=e?.code||'';return c==='net'?T('Sei offline: sincronizzo appena torna la connessione.'):/INVALID_LOGIN|INVALID_PASSWORD|EMAIL_NOT_FOUND|USER_DISABLED/.test(c)?T('Email o password non corretti.'):c==='EMAIL_EXISTS'?T('Esiste già un account con questa email: prova ad accedere.'):/WEAK_PASSWORD|INVALID_EMAIL|MISSING_/.test(c)?T('Scrivi un’email valida e una password di almeno 8 caratteri.'):/TOO_MANY/.test(c)?T('Troppi tentativi. Aspetta qualche minuto.'):T('Accesso non riuscito')+' ('+c+')'};
+function wipeLocal(){for(const p of pids())for(const k of['words','days','cfg','lang','expl','mode','tkind'])try{localStorage.removeItem(lk(k,p))}catch{}profs=[];ls.set('profs',[]);gls.del('sync');prof==='main'?0:useProfile('main');words=[];days={};render()}
+async function enter(kind){const em=$('aem').value.trim(),pw=$('apw').value;if(!/^\S+@\S+\.\S+$/.test(em)||pw.length<(kind==='signUp'?8:1)){$('amsg').textContent=T('Scrivi un’email valida e una password di almeno 8 caratteri.');return}
+  $('amsg').textContent='';for(const b of['ago','anew'])$(b).disabled=true;
+  try{const j=await idt(kind,{email:em,password:pw,returnSecureToken:true});$('apw').value='';me={uid:j.localId,email:j.email||em,rt:j.refreshToken};tok={v:j.idToken,t:Date.now()+(+j.expiresIn||3600)*1000};gls.set('auth',me);
+    if(kind==='signUp')idt('sendOobCode',{requestType:'VERIFY_EMAIL',idToken:j.idToken}).catch(()=>{});
+    const old=gls.get('sync',null);if(old&&old.uid!==me.uid&&snap().size){ask2=true;accView()}else await doSync()}
+  catch(e){$('amsg').textContent=aerr(e)}for(const b of['ago','anew'])$(b).disabled=false;accView()}
+$('aform').onsubmit=e=>{e.preventDefault();enter('signInWithPassword')};$('anew').onclick=()=>enter('signUp');
+$('afor').onclick=async()=>{const em=$('aem').value.trim();if(!/^\S+@\S+\.\S+$/.test(em)){$('amsg').textContent=T('Scrivi prima la tua email.');return}try{await idt('sendOobCode',{requestType:'PASSWORD_RESET',email:em})}catch(e){if(!/EMAIL_NOT_FOUND/.test(e?.code||'')){$('amsg').textContent=aerr(e);return}}$('amsg').textContent=T('Se l’account esiste, riceverai un’email per scegliere una nuova password. Controlla anche lo spam.')};
+$('arep').onclick=()=>{wipeLocal();ask2=null;doSync()};$('amer').onclick=()=>{gls.del('sync');ask2=null;doSync()};
+const leave=()=>{clearTimeout(syT);me=null;tok=null;delOn=false;syMsg='';gls.del('auth');accView()};
+$('anow').onclick=()=>doSync();$('aexit').onclick=async()=>{await doSync();leave()};
+$('awipe').onclick=async()=>{await doSync();const st=gls.get('sync',null),s=snap(),clean=st&&[...s].every(([k,j])=>st.m[k]?.h===hash(j));if(!clean){accView();return}leave();wipeLocal()};
+$('adel').onclick=async()=>{if(!delOn){delOn=true;accView();$('adelp').focus();return}const pw=$('adelp').value;if(!pw)return;$('adel').disabled=true;
+  try{if(syncing)await syncing;const j=await idt('signInWithPassword',{email:me.email,password:pw,returnSecureToken:true});tok={v:j.idToken,t:Date.now()+3000000};
+    const{got}=await pull({cur:''}),n=[...got.keys()];for(let i=0;i<n.length;i+=200)await fs(':commit',{writes:n.slice(i,i+200).map(k=>({delete:root()+k}))});await idt('delete',{idToken:j.idToken});$('adelp').value='';gls.del('sync');leave();toast(T('Account eliminato.'))}
+  catch(e){syMsg=aerr(e);accView()}$('adel').disabled=false};
+addEventListener('online',()=>later(500));document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')later(500);else if(me&&FB&&syT){clearTimeout(syT);doSync()}});setInterval(()=>{if(document.visibilityState==='visible')later(0)},300000);
+
+/* ---- avvio ---- */
+const F=['term','lang','expl','sent','mean','src','notes','bulk','txt','tsrc','tl','tkind','texp','pnew','itxt','ilang','itl'],hot=null;
+for(const k of['ui','theme','size','pace'])$('s_'+k).value=cfg[k];for(const k of['listen','say','strict'])$('s_'+k).checked=cfg[k];$('novoice').hidden=false;
+const init=d=>{if(d?.f){F.forEach((i,k)=>{if(d.f[k]!=null)$(i).value=d.f[k]});setKind(d.kind);if(d.edit){edit=d.edit;$('cancel').hidden=false;$('ftitle').textContent=T('Modifica la parola');$('save').textContent=T('Salva modifica')}show(d.tab)}else render()};
+init();
+boot();
+if(FB){accView();later(300)}
+if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
